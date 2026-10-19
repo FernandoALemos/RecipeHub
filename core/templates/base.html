@@ -1,29 +1,65 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}RecipeHub{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'core/styles.css' %}?v=21">
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem("theme");
+                if (theme !== "dark" && theme !== "light") {
+                    theme = "light";
+                }
+                document.documentElement.setAttribute("data-bs-theme", theme);
+            } catch (error) {
+                document.documentElement.setAttribute("data-bs-theme", "light");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'core/styles.css' %}?v=31">
 </head>
 <body>
     <header class="site-header">
         <a class="brand" href="{% url 'home' %}">RecipeHub</a>
         <nav>
-            <a href="{% url 'category_list' 'products' %}" class="{% if '/categories/products/' in request.path %}active{% endif %}">Product Categories</a>
-            <a href="{% url 'category_list' 'recipes' %}" class="{% if '/categories/recipes/' in request.path %}active{% endif %}">Recipe Categories</a>
-            <a href="{% url 'product_list' %}" class="{% if '/products/' in request.path %}active{% endif %}">Products</a>
-            <a href="{% url 'recipe_list' %}" class="{% if '/recipes/' in request.path %}active{% endif %}">Recipes</a>
-            <span class="soon">Meal Plans</span>
-            <span class="soon">Shopping Lists</span>
+            <a href="{% url 'category_list' 'products' %}" class="{% if '/categories/products/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+                Product Categories
+            </a>
+            <a href="{% url 'category_list' 'recipes' %}" class="{% if '/categories/recipes/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                Recipe Categories
+            </a>
+            <a href="{% url 'product_list' %}" class="{% if '/products/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-carrot" aria-hidden="true"></i>
+                Products
+            </a>
+            <a href="{% url 'recipe_list' %}" class="{% if '/recipes/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                Recipes
+            </a>
+            <span class="soon">
+                <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                Meal Plans
+            </span>
+            <span class="soon">
+                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                Shopping Lists
+            </span>
             {% if current_user %}
                 <details class="account-menu">
                     <summary>{{ current_user.username }}</summary>
                     <div class="account-menu-panel">
                         <a href="{% url 'profile' %}">Profile</a>
                         {% if can_manage_users %}
-                            <a href="{% url 'user_list' %}">Users</a>
+                            <a href="{% url 'user_list' %}">
+                                <i class="fa-solid fa-users" aria-hidden="true"></i>
+                                Users
+                            </a>
                         {% endif %}
                         <form method="post" action="{% url 'logout' %}" class="account-menu-logout">
                             {% csrf_token %}
@@ -35,6 +71,13 @@
                 <a href="{% url 'login' %}" class="{% if request.path == '/login/' %}active{% endif %}">Login</a>
                 <a href="{% url 'register' %}" class="{% if request.path == '/register/' %}active{% endif %}">Register</a>
             {% endif %}
+            <button
+                type="button"
+                id="themeToggle"
+                class="btn btn-outline-secondary btn-sm theme-toggle"
+                aria-label="Switch to dark theme"
+                title="Switch to dark theme"
+            ><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
         </nav>
     </header>
     {% if messages %}
@@ -50,6 +93,8 @@
     <main>
         {% block content %}{% endblock %}
     </main>
+    <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'core/theme.js' %}?v=2"></script>
     <script>
         document.querySelectorAll(".toast").forEach((toast) => {
             const close = toast.querySelector(".toast-close");
@@ -60,5 +105,6 @@
             window.setTimeout(() => toast.remove(), delay);
         });
     </script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

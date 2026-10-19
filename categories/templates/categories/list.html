@@ -4,18 +4,44 @@
 
 {% block content %}
 <nav class="subnav">
-    <a href="{% url 'category_list' 'products' %}" class="{% if kind == 'products' %}active{% endif %}">Product categories</a>
-    <a href="{% url 'category_list' 'recipes' %}" class="{% if kind == 'recipes' %}active{% endif %}">Recipe categories</a>
+    <a href="{% url 'category_list' 'products' %}" class="{% if kind == 'products' %}active{% endif %}">
+        <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+        Product categories
+    </a>
+    <a href="{% url 'category_list' 'recipes' %}" class="{% if kind == 'recipes' %}active{% endif %}">
+        <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+        Recipe categories
+    </a>
 </nav>
 
 <div class="page-head">
     <h1>{{ kind_config.title }}</h1>
     {% if can_manage_categories %}
-        <a class="button" href="{% url 'category_create' kind %}">+ Add Category</a>
+        <a class="button" href="{% url 'category_create' kind %}"><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Category</a>
     {% endif %}
 </div>
 
-{% include "includes/list_filters.html" %}
+<form method="get" class="list-search" role="search">
+    {% if filters.status and filters.status != "all" %}
+        <input type="hidden" name="status" value="{{ filters.status }}">
+    {% endif %}
+    <label class="list-search-field">
+        <span class="visually-hidden">Search categories</span>
+        <i class="fa-solid fa-magnifying-glass list-search-icon" aria-hidden="true"></i>
+        <input
+            type="search"
+            name="q"
+            value="{{ filters.q }}"
+            placeholder="{{ search_placeholder }}"
+            autocomplete="off"
+        >
+    </label>
+    <button type="submit" class="button list-search-submit">Search</button>
+</form>
+
+{% if status_filter_options %}
+    {% include "includes/filter_option_list.html" with heading="Status" options=status_filter_options visible_count=10 %}
+{% endif %}
 
 {% if categories %}
     <div class="table-wrap">
@@ -23,7 +49,9 @@
             <thead>
                 <tr>
                     <th>Name</th>
-                    <th>Status</th>
+                    {% if can_view_inactive_catalog %}
+                        <th>Status</th>
+                    {% endif %}
                     {% if can_manage_categories %}
                         <th>Actions</th>
                     {% endif %}
@@ -38,16 +66,18 @@
                                 <div class="meta">{{ category.description }}</div>
                             {% endif %}
                         </td>
-                        <td>
-                            {% if category.active %}
-                                <span class="badge badge-active">Active</span>
-                            {% else %}
-                                <span class="badge badge-inactive">Inactive</span>
-                            {% endif %}
-                        </td>
+                        {% if can_view_inactive_catalog %}
+                            <td>
+                                {% if category.active %}
+                                    <span class="badge badge-active">Active</span>
+                                {% else %}
+                                    <span class="badge badge-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+                        {% endif %}
                         {% if can_manage_categories %}
                             <td class="actions">
-                                <a class="button button-ghost" href="{% url 'category_edit' kind category.name_id %}">Edit</a>
+                                <a class="button button-ghost" href="{% url 'category_edit' kind category.name_id %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
                                 <form method="post" action="{% url 'category_set_active' kind category.name_id %}">
                                     {% csrf_token %}
                                     {% include "includes/filter_hidden_fields.html" %}
@@ -66,6 +96,7 @@
             </tbody>
         </table>
     </div>
+    {% include "includes/pagination.html" %}
 {% elif filters_active %}
     <p>No categories match these filters.</p>
 {% else %}

@@ -7,7 +7,7 @@
     <h1>{{ recipe.name }}</h1>
     <div class="actions">
         {% if can_mutate_catalog %}
-            <a class="button button-ghost" href="{% url 'recipe_edit' recipe.name_id %}">Edit</a>
+            <a class="button button-ghost" href="{% url 'recipe_edit' recipe.name_id %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
         {% endif %}
         <a href="{% url 'recipe_list' %}">Back to list</a>
     </div>
@@ -30,14 +30,16 @@
         <dd>{{ recipe.servings }}</dd>
         <dt>Difficulty</dt>
         <dd>{{ recipe.difficulty_label }}</dd>
-        <dt>Status</dt>
-        <dd>
-            {% if recipe.active %}
-                <span class="badge badge-active">Active</span>
-            {% else %}
-                <span class="badge badge-inactive">Inactive</span>
-            {% endif %}
-        </dd>
+        {% if can_view_inactive_catalog %}
+            <dt>Status</dt>
+            <dd>
+                {% if recipe.active %}
+                    <span class="badge badge-active">Active</span>
+                {% else %}
+                    <span class="badge badge-inactive">Inactive</span>
+                {% endif %}
+            </dd>
+        {% endif %}
         {% if recipe.tag_labels %}
             <dt>Tags</dt>
             <dd>{{ recipe.tag_labels|join:", " }}</dd>

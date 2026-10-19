@@ -7,76 +7,162 @@
 <div class="page-head">
     <h1>Recipes</h1>
     {% if can_mutate_catalog %}
-        <a class="button" href="{% url 'recipe_create' %}">+ Add Recipe</a>
+        <a class="button" href="{% url 'recipe_create' %}"><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Recipe</a>
     {% endif %}
 </div>
 
-{% include "includes/list_filters.html" %}
+<form method="get" class="list-search" role="search">
+    {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+    {% if filters.difficulty %}<input type="hidden" name="difficulty" value="{{ filters.difficulty }}">{% endif %}
+    {% for tag_id in filters.tag %}
+        <input type="hidden" name="tag" value="{{ tag_id }}">
+    {% endfor %}
+    {% if filters.max_prep %}<input type="hidden" name="max_prep" value="{{ filters.max_prep }}">{% endif %}
+    {% if filters.max_cook %}<input type="hidden" name="max_cook" value="{{ filters.max_cook }}">{% endif %}
+    {% if filters.status and filters.status != "all" %}<input type="hidden" name="status" value="{{ filters.status }}">{% endif %}
+    {% if filters.ingredient_match and filters.ingredient_match != "all" %}
+        <input type="hidden" name="ingredient_match" value="{{ filters.ingredient_match }}">
+    {% endif %}
+    {% for ingredient_id in filters.ingredients %}
+        <input type="hidden" name="ingredients" value="{{ ingredient_id }}">
+    {% endfor %}
+    <label class="list-search-field">
+        <span class="visually-hidden">Search recipes</span>
+        <i class="fa-solid fa-magnifying-glass list-search-icon" aria-hidden="true"></i>
+        <input
+            type="search"
+            name="q"
+            value="{{ filters.q }}"
+            placeholder="{{ search_placeholder }}"
+            autocomplete="off"
+        >
+    </label>
+    <button type="submit" class="button list-search-submit">Search</button>
+</form>
 
-{% if enable_ingredient_multi_filter %}
-    {{ ingredient_filter_options|json_script:"ingredient-filter-options" }}
-    <script src="{% static 'recipes/ingredient_filter.js' %}?v=1"></script>
-{% endif %}
+<div class="list-layout">
+    <aside class="list-sidebar" aria-label="Filters">
+        <h2 class="list-sidebar-title">Filters</h2>
 
-{% if recipes %}
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Categories</th>
-                    <th>Servings</th>
-                    <th>Difficulty</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for recipe in recipes %}
-                    <tr {% if not recipe.active %}class="is-inactive"{% endif %}>
-                        <td>
-                            <strong>{{ recipe.name }}</strong>
-                            {% if recipe.description %}
-                                <div class="meta">{{ recipe.description }}</div>
+        {% if not filters.category %}
+            {% include "includes/filter_option_list.html" with heading="Recipe Categories" options=category_filter_options visible_count=sidebar_visible modal_id="recipeCategoriesFilterModal" %}
+        {% endif %}
+        {% if not filters.difficulty %}
+            {% include "includes/filter_option_list.html" with heading="Difficulty" options=difficulty_filter_options visible_count=10 %}
+        {% endif %}
+
+        <div class="filter-group">
+            <h3 class="filter-group-title">Ingredients</h3>
+            {% include "includes/filter_option_list.html" with heading="" options=ingredient_filter_options visible_count=sidebar_visible multi=True bare=True modal_id="ingredientsFilterModal" %}
+        </div>
+        {% if filters.ingredient_match != "any" %}
+            {% include "includes/filter_option_list.html" with heading="Match" options=match_filter_options visible_count=10 %}
+        {% endif %}
+
+        {% if not filters.max_prep %}
+            {% include "includes/filter_option_list.html" with heading="Max Prep Time" options=max_prep_filter_options visible_count=sidebar_visible %}
+        {% endif %}
+        {% if not filters.max_cook %}
+            {% include "includes/filter_option_list.html" with heading="Max Cook Time" options=max_cook_filter_options visible_count=sidebar_visible %}
+        {% endif %}
+        {% include "includes/filter_option_list.html" with heading="Tags" options=tag_filter_options visible_count=sidebar_visible multi=True modal_id="tagsFilterModal" %}
+
+        {% if status_filter_options and filters.status == "all" %}
+            {% include "includes/filter_option_list.html" with heading="Status" options=status_filter_options visible_count=10 %}
+        {% endif %}
+
+        {% if filters_active %}
+            <a class="list-sidebar-clear" href="{{ clear_url }}">Clear filters</a>
+        {% endif %}
+    </aside>
+
+    <section class="list-results">
+        <div class="list-results-head">
+            <p class="list-results-count">
+                {% if pagination %}
+                    {{ pagination.total }} recipe{{ pagination.total|pluralize }}
+                {% else %}
+                    {{ recipes|length }} recipe{{ recipes|length|pluralize }}
+                {% endif %}
+            </p>
+            {% include "includes/active_filter_chips.html" %}
+        </div>
+
+        {% if recipes %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Categories</th>
+                            <th>Servings</th>
+                            <th>Difficulty</th>
+                            {% if can_view_inactive_catalog %}
+                                <th>Status</th>
                             {% endif %}
-                        </td>
-                        <td>{{ recipe.category_names }}</td>
-                        <td>{{ recipe.servings }}</td>
-                        <td>{{ recipe.difficulty }}</td>
-                        <td>
-                            {% if recipe.active %}
-                                <span class="badge badge-active">Active</span>
-                            {% else %}
-                                <span class="badge badge-inactive">Inactive</span>
-                            {% endif %}
-                        </td>
-                        <td class="actions">
-                            <a class="button button-ghost" href="{% url 'recipe_detail' recipe.name_id %}">View</a>
-                            {% if can_mutate_catalog %}
-                                <a class="button button-ghost" href="{% url 'recipe_edit' recipe.name_id %}">Edit</a>
-                            {% endif %}
-                            {% if can_manage_active %}
-                                <form method="post" action="{% url 'recipe_set_active' recipe.name_id %}">
-                                    {% csrf_token %}
-                                    {% include "includes/filter_hidden_fields.html" %}
-                                    {% if recipe.active %}
-                                        <input type="hidden" name="active" value="0">
-                                        <button type="submit" class="button button-quiet">Suspend</button>
-                                    {% else %}
-                                        <input type="hidden" name="active" value="1">
-                                        <button type="submit" class="button">Reactivate</button>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recipe in recipes %}
+                            <tr {% if not recipe.active %}class="is-inactive"{% endif %}>
+                                <td>
+                                    <strong>{{ recipe.name }}</strong>
+                                    {% if recipe.description %}
+                                        <div class="meta">{{ recipe.description }}</div>
                                     {% endif %}
-                                </form>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-{% elif filters_active %}
-    <p>No recipes match these filters.</p>
-{% else %}
-    <p>No recipes yet.</p>
-{% endif %}
+                                </td>
+                                <td>{{ recipe.category_names }}</td>
+                                <td>{{ recipe.servings }}</td>
+                                <td>{{ recipe.difficulty }}</td>
+                                {% if can_view_inactive_catalog %}
+                                    <td>
+                                        {% if recipe.active %}
+                                            <span class="badge badge-active">Active</span>
+                                        {% else %}
+                                            <span class="badge badge-inactive">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                                <td class="actions">
+                                    <a class="button button-ghost" href="{% url 'recipe_detail' recipe.name_id %}"><i class="fa-solid fa-eye btn-icon" aria-hidden="true"></i>View</a>
+                                    {% if can_mutate_catalog %}
+                                        <a class="button button-ghost" href="{% url 'recipe_edit' recipe.name_id %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
+                                    {% endif %}
+                                    {% if can_manage_active %}
+                                        <form method="post" action="{% url 'recipe_set_active' recipe.name_id %}">
+                                            {% csrf_token %}
+                                            {% include "includes/filter_hidden_fields.html" %}
+                                            {% if recipe.active %}
+                                                <input type="hidden" name="active" value="0">
+                                                <button type="submit" class="button button-quiet">Suspend</button>
+                                            {% else %}
+                                                <input type="hidden" name="active" value="1">
+                                                <button type="submit" class="button">Reactivate</button>
+                                            {% endif %}
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include "includes/pagination.html" %}
+        {% elif filters_active %}
+            <p>No recipes match these filters.</p>
+        {% else %}
+            <p>No recipes yet.</p>
+        {% endif %}
+    </section>
+</div>
+
+{{ filter_nav|json_script:"recipe-filter-nav" }}
+{% include "includes/filter_options_modal.html" with modal_id="recipeCategoriesFilterModal" title="Recipe Categories" groups=category_modal_groups param_key="category" multi=False nav_script_id="recipe-filter-nav" %}
+{% include "includes/filter_options_modal.html" with modal_id="ingredientsFilterModal" title="Ingredients" groups=ingredient_modal_groups param_key="ingredients" multi=True nav_script_id="recipe-filter-nav" %}
+{% include "includes/filter_options_modal.html" with modal_id="tagsFilterModal" title="Tags" groups=tag_modal_groups param_key="tag" multi=True nav_script_id="recipe-filter-nav" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'core/filter_modal.js' %}?v=2"></script>
 {% endblock %}

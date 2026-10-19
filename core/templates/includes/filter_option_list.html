@@ -1,0 +1,43 @@
+{% comment %}
+Expects:
+  heading, options, visible_count (int), empty_label (optional),
+  multi (optional), bare (optional), modal_id (optional — Bootstrap modal target)
+Each option: name, url, selected
+
+Show more only opens a modal (never expands the sidebar inline).
+{% endcomment %}
+<div class="filter-group{% if bare %} is-bare{% endif %}">
+    {% if heading %}
+        <h3 class="filter-group-title">{{ heading }}</h3>
+    {% endif %}
+    {% if options %}
+        <ul class="filter-option-list {% if multi %}is-multi{% endif %}">
+            {% for option in options %}
+                {% if forloop.counter <= visible_count %}
+                    <li>
+                        <a
+                            href="{{ option.url }}"
+                            class="filter-option {% if option.selected %}is-selected{% endif %}"
+                            {% if option.selected %}aria-current="true"{% endif %}
+                        >
+                            <span class="filter-option-mark" aria-hidden="true"></span>
+                            <span class="filter-option-label">{{ option.name }}</span>
+                        </a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+        {% if options|length > visible_count and modal_id %}
+            <button
+                type="button"
+                class="btn btn-link filter-more-btn p-0"
+                data-bs-toggle="modal"
+                data-bs-target="#{{ modal_id }}"
+            >
+                Show more
+            </button>
+        {% endif %}
+    {% else %}
+        <p class="filter-empty">{{ empty_label|default:"No options" }}</p>
+    {% endif %}
+</div>

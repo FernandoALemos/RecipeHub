@@ -9,6 +9,24 @@ from pymongo.errors import DuplicateKeyError
 from config.mongo import get_db
 from core.ids import generate_name_id
 from core.notices import already_exists, created, reactivated, suspended, updated
+from core.filters_ui import (
+    build_active_chips,
+    build_choice_options,
+    build_filter_modal_nav,
+    build_multi_choice_options,
+    build_status_options,
+    filter_url,
+    group_options_alphabetically,
+)
+from core.pagination import (
+    DEFAULT_PER_PAGE,
+    combine_mongo_clauses,
+    escape_regex,
+    list_url_with_page,
+    page_number,
+    paginate_collection,
+    status_mongo_clause,
+)
 from core.store import (
     TIME_FILTER_OPTIONS,
     ensure_indexes,
@@ -16,18 +34,17 @@ from core.store import (
     find_by_name_id,
     ingredient_match_filter,
     list_filter_values,
-    list_url_with_filters,
-    matches_ingredients_filter,
-    matches_max_minutes,
-    matches_name_search,
-    matches_status,
-    matches_tag_filter,
     parse_max_minutes,
     request_param,
     request_param_list,
 )
 from users.decorators import admin_required, login_required
-from users.permissions import resolve_active_on_create
+from users.permissions import (
+    apply_guest_list_scope,
+    can_view_inactive_catalog,
+    resolve_active_on_create,
+)
+from users.session import get_current_user
 
 DIFFICULTIES = [
     ("easy", "Easy"),
@@ -35,6 +52,8 @@ DIFFICULTIES = [
     ("hard", "Hard"),
 ]
 DIFFICULTY_LABELS = dict(DIFFICULTIES)
+RECIPES_PER_PAGE = DEFAULT_PER_PAGE
+SIDEBAR_VISIBLE = 8
 
 
 def _parse_tags(raw: str) -> list[str]:
@@ -410,7 +429,13 @@ def _decorate_recipe(recipe, db):
 
 def _list_redirect(request):
     filters = _recipe_list_filters(request)
-    return redirect(list_url_with_filters(reverse("recipe_list"), filters))
+    return redirect(
+        list_url_with_page(
+            reverse("recipe_list"),
+            filters,
+            page_number(request),
+        )
+    )
 
 
 def _recipe_list_filters(request):
@@ -418,7 +443,6 @@ def _recipe_list_filters(request):
         request,
         "category",
         "difficulty",
-        "tag",
         "max_prep",
         "max_cook",
     )
@@ -427,15 +451,73 @@ def _recipe_list_filters(request):
     if legacy and legacy not in ingredients:
         ingredients.append(legacy)
     filters["ingredients"] = ingredients
+    filters["tag"] = request_param_list(request, "tag")
     filters["ingredient_match"] = ingredient_match_filter(request)
     return filters
 
 
+def _recipes_mongo_query(db, filters: dict, products_by_name_id: dict) -> dict:
+    """Push recipe list filters into MongoDB so skip/limit stay correct."""
+    clauses: list[dict] = []
+
+    status_clause = status_mongo_clause(filters.get("status") or "all")
+    if status_clause:
+        clauses.append(status_clause)
+
+    query_text = (filters.get("q") or "").strip()
+    if query_text:
+        pattern = escape_regex(query_text)
+        clauses.append({"name": {"$regex": pattern, "$options": "i"}})
+
+    if filters.get("difficulty"):
+        clauses.append({"difficulty": filters["difficulty"]})
+
+    selected_tags = [tag for tag in (filters.get("tag") or []) if tag]
+    if selected_tags:
+        clauses.append({"tags": {"$all": selected_tags}})
+
+    category_name_id = (filters.get("category") or "").strip()
+    if category_name_id:
+        category = db.recipe_categories.find_one({"name_id": category_name_id})
+        if category is None:
+            clauses.append({"_id": {"$exists": False}})
+        else:
+            clauses.append({"category_ids": category["_id"]})
+
+    max_prep = parse_max_minutes(filters.get("max_prep"))
+    if max_prep is not None:
+        # $gte: 0 excludes null/missing (Mongo would otherwise match null on $lte).
+        clauses.append({"prep_time_minutes": {"$lte": max_prep, "$gte": 0}})
+
+    max_cook = parse_max_minutes(filters.get("max_cook"))
+    if max_cook is not None:
+        clauses.append({"cook_time_minutes": {"$lte": max_cook, "$gte": 0}})
+
+    selected_ingredients = filters.get("ingredients") or []
+    if selected_ingredients:
+        product_ids = [
+            products_by_name_id[name_id]["_id"]
+            for name_id in selected_ingredients
+            if name_id in products_by_name_id
+        ]
+        if len(product_ids) != len(selected_ingredients):
+            clauses.append({"_id": {"$exists": False}})
+        elif filters.get("ingredient_match") == "any":
+            clauses.append({"ingredients.product_id": {"$in": product_ids}})
+        else:
+            for product_id in product_ids:
+                clauses.append({"ingredients.product_id": product_id})
+
+    return combine_mongo_clauses(clauses)
+
+
 def recipe_list(request):
     db = get_db()
-    filters = _recipe_list_filters(request)
+    current_user = get_current_user(request)
+    filters = apply_guest_list_scope(current_user, _recipe_list_filters(request))
+    list_url = reverse("recipe_list")
+    show_status_filter = can_view_inactive_catalog(current_user)
     categories = {item["_id"]: item for item in db.recipe_categories.find()}
-    products = {item["_id"]: item for item in db.products.find()}
     products_by_name_id = {
         item["name_id"]: item
         for item in db.products.find()
@@ -464,96 +546,150 @@ def recipe_list(request):
     filters["ingredients"] = [
         name_id for name_id in filters["ingredients"] if name_id in known_ingredient_ids
     ]
-    selected_ingredient_options = [
-        item for item in ingredient_options if item["id"] in set(filters["ingredients"])
-    ]
-    tag_ids = sorted(
-        {
-            tag
-            for recipe in db.recipes.find({}, {"tags": 1})
-            for tag in recipe.get("tags", [])
-            if tag
-        }
-    )
+    tag_ids = sorted(tag for tag in db.recipes.distinct("tags") if tag)
     tag_options = [{"id": tag, "name": tag.replace("_", " ")} for tag in tag_ids]
     if filters["difficulty"] and filters["difficulty"] not in DIFFICULTY_LABELS:
         filters["difficulty"] = ""
-    if filters["tag"] and filters["tag"] not in tag_ids:
-        filters["tag"] = ""
-    if filters["max_prep"] and filters["max_prep"] not in {code for code, _ in TIME_FILTER_OPTIONS}:
+    known_tag_ids = set(tag_ids)
+    filters["tag"] = [
+        tag_id for tag_id in (filters.get("tag") or []) if tag_id in known_tag_ids
+    ]
+    known_times = {code for code, _ in TIME_FILTER_OPTIONS}
+    if filters["max_prep"] and filters["max_prep"] not in known_times:
         filters["max_prep"] = ""
-    if filters["max_cook"] and filters["max_cook"] not in {code for code, _ in TIME_FILTER_OPTIONS}:
+    if filters["max_cook"] and filters["max_cook"] not in known_times:
         filters["max_cook"] = ""
-    max_prep = parse_max_minutes(filters["max_prep"])
-    max_cook = parse_max_minutes(filters["max_cook"])
 
+    url_filters = dict(filters)
+    if not show_status_filter:
+        url_filters["status"] = "all"
+
+    difficulty_options = [{"id": code, "name": label} for code, label in DIFFICULTIES]
+    time_options = [{"id": code, "name": label} for code, label in TIME_FILTER_OPTIONS]
+    match_options = [
+        {
+            "id": "all",
+            "name": "All ingredients",
+            "selected": url_filters.get("ingredient_match") != "any",
+            "url": filter_url(list_url, url_filters, ingredient_match="all"),
+        },
+        {
+            "id": "any",
+            "name": "Any ingredient",
+            "selected": url_filters.get("ingredient_match") == "any",
+            "url": filter_url(list_url, url_filters, ingredient_match="any"),
+        },
+    ]
+
+    pagination = paginate_collection(
+        db.recipes,
+        _recipes_mongo_query(db, filters, products_by_name_id),
+        sort=[("name", 1)],
+        page=page_number(request),
+        per_page=RECIPES_PER_PAGE,
+        base_url=list_url,
+        filters=url_filters,
+    )
     items = []
-    for recipe in db.recipes.find().sort("name", 1):
-        active = recipe.get("active", True)
-        if not matches_status(active, filters["status"]):
-            continue
-        if not matches_name_search(recipe.get("name", ""), filters["q"]):
-            continue
-        if not matches_tag_filter(recipe.get("tags", []), filters["tag"]):
-            continue
-        if filters["difficulty"] and recipe.get("difficulty") != filters["difficulty"]:
-            continue
-        if not matches_max_minutes(recipe.get("prep_time_minutes"), max_prep):
-            continue
-        if not matches_max_minutes(recipe.get("cook_time_minutes"), max_cook):
-            continue
-
+    for recipe in pagination["items"]:
         recipe_categories = [
             categories[category_id]
             for category_id in recipe.get("category_ids", [])
             if category_id in categories
         ]
-        if filters["category"]:
-            if not any(item.get("name_id") == filters["category"] for item in recipe_categories):
-                continue
-
-        recipe_ingredient_ids = set()
-        for item in recipe.get("ingredients", []):
-            product = products.get(item.get("product_id"))
-            if product and product.get("name_id"):
-                recipe_ingredient_ids.add(product["name_id"])
-        if not matches_ingredients_filter(
-            recipe_ingredient_ids,
-            filters["ingredients"],
-            filters["ingredient_match"],
-        ):
-            continue
-
         names = [item["name"] for item in recipe_categories]
         items.append(
             {
                 **recipe,
                 "category_names": ", ".join(names) if names else "—",
-                "active": active,
+                "active": recipe.get("active", True),
             }
         )
+
+    category_labels = {item["id"]: item["name"] for item in category_options}
+    ingredient_labels = {item["id"]: item["name"] for item in ingredient_options}
+    tag_labels = {item["id"]: item["name"] for item in tag_options}
+    time_labels = {code: label for code, label in TIME_FILTER_OPTIONS}
+    filter_nav = build_filter_modal_nav(
+        list_url,
+        url_filters,
+        scalar_keys=[
+            "q",
+            "category",
+            "difficulty",
+            "max_prep",
+            "max_cook",
+            "status",
+            "ingredient_match",
+        ],
+        list_keys=["ingredients", "tag"],
+    )
+    category_filter_options = build_choice_options(
+        list_url, url_filters, "category", category_options
+    )
+    ingredient_filter_options = build_multi_choice_options(
+        list_url, url_filters, "ingredients", ingredient_options
+    )
+    tag_filter_options = build_multi_choice_options(
+        list_url, url_filters, "tag", tag_options
+    )
+
     return render(
         request,
         "recipes/list.html",
         {
             "recipes": items,
-            "filters": filters,
-            "filters_active": filters_are_active(filters),
-            "clear_url": reverse("recipe_list"),
-            "search_placeholder": "Search by name",
-            "category_options": category_options,
-            "enable_ingredient_multi_filter": True,
-            "ingredient_filter_options": ingredient_options,
-            "selected_ingredient_options": selected_ingredient_options,
-            "difficulty_options": DIFFICULTIES,
-            "tag_options": tag_options,
-            "time_options": TIME_FILTER_OPTIONS,
+            "filters": url_filters,
+            "filters_active": filters_are_active(url_filters),
+            "clear_url": list_url,
+            "search_placeholder": "Search recipes…",
+            "category_filter_options": category_filter_options,
+            "category_modal_groups": group_options_alphabetically(
+                category_filter_options
+            ),
+            "difficulty_filter_options": build_choice_options(
+                list_url, url_filters, "difficulty", difficulty_options
+            ),
+            "ingredient_filter_options": ingredient_filter_options,
+            "ingredient_modal_groups": group_options_alphabetically(
+                ingredient_filter_options
+            ),
+            "filter_nav": filter_nav,
+            "match_filter_options": match_options,
+            "tag_filter_options": tag_filter_options,
+            "tag_modal_groups": group_options_alphabetically(tag_filter_options),
+            "max_prep_filter_options": build_choice_options(
+                list_url, url_filters, "max_prep", time_options
+            ),
+            "max_cook_filter_options": build_choice_options(
+                list_url, url_filters, "max_cook", time_options
+            ),
+            "status_filter_options": (
+                build_status_options(list_url, url_filters) if show_status_filter else []
+            ),
+            "active_filter_chips": build_active_chips(
+                list_url,
+                url_filters,
+                category_labels=category_labels,
+                difficulty_labels=DIFFICULTY_LABELS,
+                tag_labels=tag_labels,
+                time_labels=time_labels,
+                ingredient_labels=ingredient_labels,
+                show_status=show_status_filter,
+            ),
+            "sidebar_visible": SIDEBAR_VISIBLE,
+            "pagination": pagination,
         },
     )
 
 def recipe_detail(request, name_id):
     db = get_db()
-    recipe = _decorate_recipe(_get_recipe_or_404(db, name_id), db)
+    recipe = _get_recipe_or_404(db, name_id)
+    if not recipe.get("active", True) and not can_view_inactive_catalog(
+        get_current_user(request)
+    ):
+        raise Http404("Recipe not found.")
+    recipe = _decorate_recipe(recipe, db)
     return render(request, "recipes/detail.html", {"recipe": recipe})
 
 

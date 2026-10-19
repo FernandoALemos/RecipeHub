@@ -1,0 +1,75 @@
+{% comment %}
+Reusable Bootstrap filter modal.
+
+Expects:
+  modal_id, title, groups (letter + options),
+  param_key (e.g. ingredients), multi (bool),
+  nav_script_id (json_script id with basePath/params/selected list key)
+{% endcomment %}
+<div
+    class="modal fade filter-options-modal"
+    id="{{ modal_id }}"
+    tabindex="-1"
+    aria-labelledby="{{ modal_id }}Label"
+    aria-hidden="true"
+    data-filter-modal
+    data-param-key="{{ param_key }}"
+    data-nav-script-id="{{ nav_script_id }}"
+    data-multi="{% if multi %}true{% else %}false{% endif %}"
+>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="{{ modal_id }}Label">{{ title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="visually-hidden" for="{{ modal_id }}Search">Search {{ title|lower }}</label>
+                <input
+                    type="search"
+                    id="{{ modal_id }}Search"
+                    class="form-control mb-3 filter-modal-search"
+                    placeholder="Search {{ title|lower }}…"
+                    autocomplete="off"
+                >
+                <p class="filter-modal-count text-muted small mb-3" hidden></p>
+                <div class="filter-modal-options" id="{{ modal_id }}Options">
+                    {% for group in groups %}
+                        <section class="filter-modal-group" data-letter="{{ group.letter }}">
+                            <h6 class="filter-modal-letter">{{ group.letter }}</h6>
+                            <ul class="filter-modal-list {% if multi %}is-multi{% endif %}">
+                                {% for option in group.options %}
+                                    <li
+                                        class="filter-modal-option"
+                                        data-name="{{ option.name }}"
+                                        data-id="{{ option.id }}"
+                                    >
+                                        <label class="filter-modal-option-label">
+                                            <input
+                                                type="{% if multi %}checkbox{% else %}radio{% endif %}"
+                                                class="filter-modal-input"
+                                                name="{{ modal_id }}-choice"
+                                                value="{{ option.id }}"
+                                                {% if option.selected %}checked{% endif %}
+                                            >
+                                            <span>{{ option.name }}</span>
+                                        </label>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary filter-modal-clear">
+                    Clear selection
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary filter-modal-apply">
+                    Apply
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

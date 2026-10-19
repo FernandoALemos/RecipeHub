@@ -363,8 +363,12 @@ class CatalogPersistenceTests(TestCase):
         self.assertContains(response, "/categories/products/dairy/edit/")
         self.assertContains(response, "Suspend")
         self.assertContains(response, 'name="q"')
-        self.assertContains(response, 'name="status"')
+        self.assertContains(response, "fa-magnifying-glass")
+        self.assertContains(response, "list-search-submit")
+        self.assertContains(response, ">Search<")
+        self.assertNotContains(response, ">Apply<")
         self.assertNotContains(response, "Clear filters")
+        self.assertContains(response, "Inactive")
         self.assertNotContains(response, "Delete")
 
     def test_category_hub_links_both_kinds(self):
@@ -846,6 +850,7 @@ class CatalogPersistenceTests(TestCase):
         all_match = self.client.get(
             "/recipes/",
             {
+                "q": "ZZ Hardening",
                 "ingredients": [water["name_id"], oil["name_id"]],
                 "ingredient_match": "all",
                 "status": "active",
@@ -858,6 +863,7 @@ class CatalogPersistenceTests(TestCase):
         all_missing = self.client.get(
             "/recipes/",
             {
+                "q": "ZZ Hardening",
                 "ingredients": [water["name_id"], egg["name_id"]],
                 "ingredient_match": "all",
                 "status": "active",
@@ -868,6 +874,7 @@ class CatalogPersistenceTests(TestCase):
         any_match = self.client.get(
             "/recipes/",
             {
+                "q": "ZZ Hardening",
                 "ingredients": [egg["name_id"], oil["name_id"]],
                 "ingredient_match": "any",
                 "status": "active",
@@ -878,7 +885,7 @@ class CatalogPersistenceTests(TestCase):
         # Legacy single ingredient= param still works.
         legacy = self.client.get(
             "/recipes/",
-            {"ingredient": oil["name_id"], "status": "active"},
+            {"q": "ZZ Hardening", "ingredient": oil["name_id"], "status": "active"},
         )
         self.assertContains(legacy, "ZZ Hardening Pizza")
 
@@ -942,3 +949,278 @@ class CatalogPersistenceTests(TestCase):
                     self.assertIn(category["_id"], recipe["category_ids"])
             finally:
                 client.drop_database(db_name)
+
+    def test_product_list_paginates_in_mongo_and_keeps_filters(self):
+        category_id = self.db.product_categories.insert_one(
+            {
+                "name": "ZZ Page Category",
+                "name_id": "zz_page_category",
+                "description": "",
+                "active": True,
+            }
+        ).inserted_id
+        for index in range(1, 26):
+            self.db.products.insert_one(
+                {
+                    "name": f"ZZ Page Product {index:02d}",
+                    "name_id": f"zz_page_product_{index:02d}",
+                    "description": "",
+                    "aliases": [f"page alias {index:02d}"],
+                    "category_id": category_id,
+                    "measurement_types": ["mass"],
+                    "allowed_units": ["g", "kg"],
+                    "default_unit": "g",
+                    "active": True,
+                }
+            )
+
+        page1 = self.client.get("/products/", {"q": "ZZ Page Product", "status": "active"})
+        self.assertEqual(page1.status_code, 200)
+        self.assertContains(page1, "ZZ Page Product 01")
+        self.assertContains(page1, "ZZ Page Product 10")
+        self.assertNotContains(page1, "ZZ Page Product 11")
+        self.assertContains(page1, "Page 1 of 3")
+        self.assertContains(page1, "25 results")
+        self.assertContains(page1, "Siguiente")
+        self.assertContains(page1, "fa-angle-right")
+        self.assertContains(page1, "fa-angles-right")
+        self.assertNotContains(page1, "Anterior")
+        self.assertNotContains(page1, "fa-angle-left")
+        self.assertNotContains(page1, "fa-angles-left")
+        next_href = "/products/?q=ZZ+Page+Product&amp;status=active&amp;page=2"
+        self.assertContains(page1, f'href="{next_href}"')
+
+        page2 = self.client.get(
+            "/products/",
+            {"q": "ZZ Page Product", "status": "active", "page": "2"},
+        )
+        self.assertContains(page2, "ZZ Page Product 11")
+        self.assertContains(page2, "ZZ Page Product 20")
+        self.assertNotContains(page2, "ZZ Page Product 01")
+        self.assertNotContains(page2, "ZZ Page Product 21")
+        self.assertContains(page2, "Page 2 of 3")
+        self.assertContains(page2, "Anterior")
+        self.assertContains(page2, "fa-angles-left")
+        self.assertContains(page2, "Siguiente")
+        self.assertContains(page2, "fa-angles-right")
+        self.assertContains(
+            page2,
+            'href="/products/?q=ZZ+Page+Product&amp;status=active&amp;page=3"',
+        )
+        self.assertContains(
+            page2,
+            'href="/products/?q=ZZ+Page+Product&amp;status=active"',
+        )
+
+        page3 = self.client.get(
+            "/products/",
+            {"q": "ZZ Page Product", "status": "active", "page": "3"},
+        )
+        self.assertContains(page3, "ZZ Page Product 21")
+        self.assertContains(page3, "ZZ Page Product 25")
+        self.assertNotContains(page3, "ZZ Page Product 20")
+        self.assertContains(page3, "Page 3 of 3")
+        self.assertContains(page3, "Anterior")
+        self.assertContains(page3, "fa-angles-left")
+        self.assertNotContains(page3, "Siguiente")
+        self.assertNotContains(page3, "fa-angle-right")
+        self.assertNotContains(page3, "fa-angles-right")
+
+    def test_category_list_paginates_and_keeps_filters(self):
+        for index in range(1, 26):
+            self.db.product_categories.insert_one(
+                {
+                    "name": f"ZZ Page Cat {index:02d}",
+                    "name_id": f"zz_page_cat_{index:02d}",
+                    "description": f"category page {index:02d}",
+                    "active": True,
+                }
+            )
+
+        page1 = self.client.get(
+            "/categories/products/",
+            {"q": "ZZ Page Cat", "status": "active"},
+        )
+        self.assertEqual(page1.status_code, 200)
+        self.assertContains(page1, "ZZ Page Cat 01")
+        self.assertContains(page1, "ZZ Page Cat 10")
+        self.assertNotContains(page1, "ZZ Page Cat 11")
+        self.assertContains(page1, "Page 1 of 3")
+        self.assertContains(
+            page1,
+            'href="/categories/products/?q=ZZ+Page+Cat&amp;status=active&amp;page=2"',
+        )
+
+        page2 = self.client.get(
+            "/categories/products/",
+            {"q": "ZZ Page Cat", "status": "active", "page": "2"},
+        )
+        self.assertContains(page2, "ZZ Page Cat 11")
+        self.assertContains(page2, "ZZ Page Cat 20")
+        self.assertNotContains(page2, "ZZ Page Cat 01")
+        self.assertContains(page2, "Page 2 of 3")
+
+    def test_recipe_list_paginates_and_keeps_filters(self):
+        category_id = self.db.recipe_categories.insert_one(
+            {
+                "name": "ZZ Page Recipe Cat",
+                "name_id": "zz_page_recipe_cat",
+                "description": "",
+                "active": True,
+            }
+        ).inserted_id
+        for index in range(1, 26):
+            self.db.recipes.insert_one(
+                {
+                    "name": f"ZZ Page Recipe {index:02d}",
+                    "name_id": f"zz_page_recipe_{index:02d}",
+                    "description": "",
+                    "servings": 2,
+                    "difficulty": "easy",
+                    "prep_time_minutes": 10,
+                    "cook_time_minutes": 5,
+                    "tags": ["paged"],
+                    "category_ids": [category_id],
+                    "ingredients": [],
+                    "steps": [{"step_number": 1, "description": "Cook."}],
+                    "active": True,
+                }
+            )
+
+        page1 = self.client.get(
+            "/recipes/",
+            {
+                "q": "ZZ Page Recipe",
+                "category": "zz_page_recipe_cat",
+                "status": "active",
+            },
+        )
+        self.assertEqual(page1.status_code, 200)
+        self.assertContains(page1, "ZZ Page Recipe 01")
+        self.assertContains(page1, "ZZ Page Recipe 10")
+        self.assertNotContains(page1, "ZZ Page Recipe 11")
+        self.assertContains(page1, "Page 1 of 3")
+        self.assertContains(
+            page1,
+            'href="/recipes/?q=ZZ+Page+Recipe&amp;status=active&amp;category=zz_page_recipe_cat&amp;page=2"',
+        )
+
+        page2 = self.client.get(
+            "/recipes/",
+            {
+                "q": "ZZ Page Recipe",
+                "category": "zz_page_recipe_cat",
+                "status": "active",
+                "page": "2",
+            },
+        )
+        self.assertContains(page2, "ZZ Page Recipe 11")
+        self.assertContains(page2, "ZZ Page Recipe 20")
+        self.assertNotContains(page2, "ZZ Page Recipe 01")
+        self.assertContains(page2, "Page 2 of 3")
+
+    def test_recipe_filter_show_more_uses_bootstrap_modals(self):
+        response = self.client.get("/recipes/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-bs-target="#ingredientsFilterModal"')
+        self.assertContains(response, 'id="ingredientsFilterModal"')
+        self.assertContains(response, 'data-bs-target="#recipeCategoriesFilterModal"')
+        self.assertContains(response, 'id="tagsFilterModal"')
+        self.assertContains(response, "Search ingredients…")
+        self.assertContains(response, "Search recipe categories…")
+        self.assertContains(response, "Search tags…")
+        self.assertContains(response, "filter-modal-letter")
+        self.assertContains(response, "filter-modal-apply")
+        self.assertNotContains(response, "js-ingredient-filter-combobox")
+
+    def test_product_filter_show_more_uses_bootstrap_modals(self):
+        response = self.client.get("/products/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-bs-target="#productCategoriesFilterModal"')
+        self.assertContains(response, 'id="unitsFilterModal"')
+        self.assertContains(response, "Search product categories…")
+        self.assertContains(response, "Search units…")
+        self.assertContains(response, "filter-modal-apply")
+
+    def test_base_layout_includes_theme_toggle(self):
+        response = self.client.get("/products/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-bs-theme="light"')
+        self.assertContains(response, 'id="themeToggle"')
+        self.assertContains(response, "core/theme.js")
+        self.assertContains(response, "localStorage.getItem(\"theme\")")
+        self.assertContains(response, "vendor/fontawesome/css/all.min.css")
+
+
+class PaginationHelperTests(TestCase):
+    def test_pagination_window_and_page_urls(self):
+        from core.pagination import list_url_with_page, pagination_window
+
+        self.assertEqual(pagination_window(1, 5), [1, 2, 3, 4, 5])
+        self.assertEqual(pagination_window(5, 10), list(range(1, 11)))
+        self.assertEqual(
+            pagination_window(5, 12),
+            [1, None, 3, 4, 5, 6, 7, None, 12],
+        )
+        self.assertEqual(
+            list_url_with_page(
+                "/products/",
+                {"q": "oil", "category": "oils_fats", "status": "active"},
+                3,
+            ),
+            "/products/?q=oil&category=oils_fats&status=active&page=3",
+        )
+        self.assertEqual(
+            list_url_with_page(
+                "/products/",
+                {"q": "oil", "status": "active"},
+                1,
+            ),
+            "/products/?q=oil&status=active",
+        )
+
+
+class FilterModalHelperTests(TestCase):
+    def test_group_options_alphabetically(self):
+        from core.filters_ui import group_options_alphabetically
+
+        groups = group_options_alphabetically(
+            [
+                {"id": "banana", "name": "Banana"},
+                {"id": "apple", "name": "Apple"},
+                {"id": "bacon", "name": "Bacon"},
+                {"id": "avocado", "name": "Avocado"},
+            ]
+        )
+        self.assertEqual([group["letter"] for group in groups], ["A", "B"])
+        self.assertEqual(
+            [item["id"] for item in groups[0]["options"]],
+            ["apple", "avocado"],
+        )
+        self.assertEqual(
+            [item["id"] for item in groups[1]["options"]],
+            ["bacon", "banana"],
+        )
+
+    def test_build_filter_modal_nav(self):
+        from core.filters_ui import build_filter_modal_nav
+
+        nav = build_filter_modal_nav(
+            "/recipes/",
+            {
+                "q": "pizza",
+                "category": "doughs",
+                "status": "active",
+                "ingredient_match": "all",
+                "ingredients": ["olive_oil", "flour"],
+                "tag": ["oven", "italian"],
+            },
+            scalar_keys=["q", "category", "status", "ingredient_match"],
+            list_keys=["ingredients", "tag"],
+        )
+        self.assertEqual(nav["basePath"], "/recipes/")
+        self.assertEqual(nav["params"]["category"], "doughs")
+        self.assertEqual(nav["params"]["ingredient_match"], "all")
+        self.assertEqual(nav["ingredients"], ["olive_oil", "flour"])
+        self.assertEqual(nav["tag"], ["oven", "italian"])
+        self.assertNotIn("tag", nav["params"])

@@ -3,7 +3,7 @@
 Hierarchy: user < admin < super_admin
 
 Catalog:
-  guest  — read
+  guest  — read lists + recipe detail (active items only); no mutations
   user   — create/edit products & recipes (always born active)
   admin / super_admin — categories, suspend catalog, manage users
 
@@ -15,6 +15,16 @@ from users.roles import ASSIGNABLE_ROLES, DEFAULT_USER_ROLE, STAFF_ROLES
 
 def is_logged_in(user) -> bool:
     return user is not None
+
+
+def can_browse_catalog(user) -> bool:
+    """Anyone may open list pages and recipe detail (including guests)."""
+    return True
+
+
+def can_view_inactive_catalog(user) -> bool:
+    """Suspended catalog items are only visible when logged in."""
+    return is_logged_in(user)
 
 
 def user_role(user) -> str:
@@ -48,8 +58,15 @@ def same_user(actor, target) -> bool:
 
 
 def can_mutate_catalog(user) -> bool:
-    """Create/edit products and recipes (any authenticated user)."""
+    """Create/edit products and recipes (logged-in users only; guests are read-only)."""
     return is_logged_in(user)
+
+
+def apply_guest_list_scope(user, filters: dict) -> dict:
+    """Guests always see the public (active) catalog, ignoring status=all/inactive."""
+    if not can_view_inactive_catalog(user):
+        filters = {**filters, "status": "active"}
+    return filters
 
 
 def can_manage_categories(user) -> bool:

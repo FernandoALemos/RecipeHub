@@ -7,7 +7,7 @@
     <h1>{{ heading }}</h1>
     <div class="actions">
         {% if viewed_user.can_edit %}
-            <a class="button button-ghost" href="{% url 'user_edit' viewed_user.username %}">Edit</a>
+            <a class="button button-ghost" href="{% url 'user_edit' viewed_user.username %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
         {% endif %}
         <a href="{% url 'user_list' %}">Back to Users</a>
     </div>

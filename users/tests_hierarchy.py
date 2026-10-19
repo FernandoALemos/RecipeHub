@@ -124,7 +124,7 @@ class RoleHierarchyTests(TestCase):
     def test_admin_list_actions(self):
         self._login("zz_hier_admin")
         response = self.client.get("/users/")
-        self.assertContains(response, "+ Create User")
+        self.assertContains(response, "Create User")
         self.assertContains(response, 'href="/users/zz_hier_user/edit/"')
         self.assertContains(response, 'action="/users/zz_hier_user/active/"')
         self.assertContains(response, 'href="/users/zz_hier_sa/"')
@@ -234,5 +234,5 @@ class RoleHierarchyTests(TestCase):
     def test_super_admin_catalog_access(self):
         self._login("zz_hier_sa")
         response = self.client.get("/categories/products/")
-        self.assertContains(response, "+ Add Category")
+        self.assertContains(response, "Add Category")
         self.assertContains(response, "Suspend")

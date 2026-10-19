@@ -4,8 +4,8 @@
 
 {% block content %}
 <div class="page-head">
-    <h1>Users</h1>
-    <a class="button" href="{% url 'user_create' %}">+ Create User</a>
+    <h1><i class="fa-solid fa-users btn-icon" aria-hidden="true"></i>Users</h1>
+    <a class="button" href="{% url 'user_create' %}"><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Create User</a>
 </div>
 
 {% include "includes/list_filters.html" %}
@@ -37,10 +37,10 @@
                         </td>
                         <td class="actions">
                             {% if user.can_view %}
-                                <a class="button button-ghost" href="{% url 'user_detail' user.username %}">View</a>
+                                <a class="button button-ghost" href="{% url 'user_detail' user.username %}"><i class="fa-solid fa-eye btn-icon" aria-hidden="true"></i>View</a>
                             {% endif %}
                             {% if user.can_edit %}
-                                <a class="button button-ghost" href="{% url 'user_edit' user.username %}">Edit</a>
+                                <a class="button button-ghost" href="{% url 'user_edit' user.username %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
                             {% endif %}
                             {% if user.can_suspend %}
                                 <form method="post" action="{% url 'user_set_active' user.username %}">

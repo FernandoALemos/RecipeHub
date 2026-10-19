@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Products — RecipeHub{% endblock %}
 
@@ -6,67 +7,136 @@
 <div class="page-head">
     <h1>Products</h1>
     {% if can_mutate_catalog %}
-        <a class="button" href="{% url 'product_create' %}">+ Add Product</a>
+        <a class="button" href="{% url 'product_create' %}"><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Product</a>
     {% endif %}
 </div>
 
-{% include "includes/list_filters.html" %}
+<form method="get" class="list-search" role="search">
+    {% if filters.category %}
+        <input type="hidden" name="category" value="{{ filters.category }}">
+    {% endif %}
+    {% if filters.unit %}
+        <input type="hidden" name="unit" value="{{ filters.unit }}">
+    {% endif %}
+    {% if filters.status and filters.status != "all" %}
+        <input type="hidden" name="status" value="{{ filters.status }}">
+    {% endif %}
+    <label class="list-search-field">
+        <span class="visually-hidden">Search products</span>
+        <i class="fa-solid fa-magnifying-glass list-search-icon" aria-hidden="true"></i>
+        <input
+            type="search"
+            name="q"
+            value="{{ filters.q }}"
+            placeholder="{{ search_placeholder }}"
+            autocomplete="off"
+        >
+    </label>
+    <button type="submit" class="button list-search-submit">Search</button>
+</form>
 
-{% if products %}
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Default unit</th>
-                    <th>Status</th>
-                    {% if can_mutate_catalog or can_manage_active %}
-                        <th>Actions</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for product in products %}
-                    <tr {% if not product.active %}class="is-inactive"{% endif %}>
-                        <td><strong>{{ product.name }}</strong></td>
-                        <td>{{ product.category_name }}</td>
-                        <td>{{ product.default_unit }}</td>
-                        <td>
-                            {% if product.active %}
-                                <span class="badge badge-active">Active</span>
-                            {% else %}
-                                <span class="badge badge-inactive">Inactive</span>
+<div class="list-layout">
+    <aside class="list-sidebar" aria-label="Filters">
+        <h2 class="list-sidebar-title">Filters</h2>
+
+        {% if not filters.category %}
+            {% include "includes/filter_option_list.html" with heading="Product Categories" options=category_filter_options visible_count=sidebar_visible modal_id="productCategoriesFilterModal" %}
+        {% endif %}
+        {% if not filters.unit %}
+            {% include "includes/filter_option_list.html" with heading="Units" options=unit_filter_options visible_count=sidebar_visible modal_id="unitsFilterModal" %}
+        {% endif %}
+
+        {% if status_filter_options and filters.status == "all" %}
+            {% include "includes/filter_option_list.html" with heading="Status" options=status_filter_options visible_count=10 %}
+        {% endif %}
+
+        {% if filters_active %}
+            <a class="list-sidebar-clear" href="{{ clear_url }}">Clear filters</a>
+        {% endif %}
+    </aside>
+
+    <section class="list-results">
+        <div class="list-results-head">
+            <p class="list-results-count">
+                {% if pagination %}
+                    {{ pagination.total }} product{{ pagination.total|pluralize }}
+                {% else %}
+                    {{ products|length }} product{{ products|length|pluralize }}
+                {% endif %}
+            </p>
+            {% include "includes/active_filter_chips.html" %}
+        </div>
+
+        {% if products %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Default unit</th>
+                            {% if can_view_inactive_catalog %}
+                                <th>Status</th>
                             {% endif %}
-                        </td>
-                        {% if can_mutate_catalog or can_manage_active %}
-                            <td class="actions">
-                                {% if can_mutate_catalog %}
-                                    <a class="button button-ghost" href="{% url 'product_edit' product.name_id %}">Edit</a>
-                                {% endif %}
-                                {% if can_manage_active %}
-                                    <form method="post" action="{% url 'product_set_active' product.name_id %}">
-                                        {% csrf_token %}
-                                        {% include "includes/filter_hidden_fields.html" %}
+                            {% if can_mutate_catalog or can_manage_active %}
+                                <th>Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                            <tr {% if not product.active %}class="is-inactive"{% endif %}>
+                                <td><strong>{{ product.name }}</strong></td>
+                                <td>{{ product.category_name }}</td>
+                                <td>{{ product.default_unit }}</td>
+                                {% if can_view_inactive_catalog %}
+                                    <td>
                                         {% if product.active %}
-                                            <input type="hidden" name="active" value="0">
-                                            <button type="submit" class="button button-quiet">Suspend</button>
+                                            <span class="badge badge-active">Active</span>
                                         {% else %}
-                                            <input type="hidden" name="active" value="1">
-                                            <button type="submit" class="button">Reactivate</button>
+                                            <span class="badge badge-inactive">Inactive</span>
                                         {% endif %}
-                                    </form>
+                                    </td>
                                 {% endif %}
-                            </td>
-                        {% endif %}
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-{% elif filters_active %}
-    <p>No products match these filters.</p>
-{% else %}
-    <p>No products yet.</p>
-{% endif %}
+                                {% if can_mutate_catalog or can_manage_active %}
+                                    <td class="actions">
+                                        {% if can_mutate_catalog %}
+                                            <a class="button button-ghost" href="{% url 'product_edit' product.name_id %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
+                                        {% endif %}
+                                        {% if can_manage_active %}
+                                            <form method="post" action="{% url 'product_set_active' product.name_id %}">
+                                                {% csrf_token %}
+                                                {% include "includes/filter_hidden_fields.html" %}
+                                                {% if product.active %}
+                                                    <input type="hidden" name="active" value="0">
+                                                    <button type="submit" class="button button-quiet">Suspend</button>
+                                                {% else %}
+                                                    <input type="hidden" name="active" value="1">
+                                                    <button type="submit" class="button">Reactivate</button>
+                                                {% endif %}
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include "includes/pagination.html" %}
+        {% elif filters_active %}
+            <p>No products match these filters.</p>
+        {% else %}
+            <p>No products yet.</p>
+        {% endif %}
+    </section>
+</div>
+
+{{ filter_nav|json_script:"product-filter-nav" }}
+{% include "includes/filter_options_modal.html" with modal_id="productCategoriesFilterModal" title="Product Categories" groups=category_modal_groups param_key="category" multi=False nav_script_id="product-filter-nav" %}
+{% include "includes/filter_options_modal.html" with modal_id="unitsFilterModal" title="Units" groups=unit_modal_groups param_key="unit" multi=False nav_script_id="product-filter-nav" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'core/filter_modal.js' %}?v=2"></script>
 {% endblock %}

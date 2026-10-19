@@ -1,6 +1,6 @@
 <form method="get" class="list-filters" role="search">
     <label class="list-filters-search">
-        Search
+        <span><i class="fa-solid fa-magnifying-glass btn-icon" aria-hidden="true"></i>Search</span>
         <input
             type="search"
             name="q"
@@ -153,14 +153,16 @@
             </label>
         {% endif %}
 
-        <label>
-            Status
-            <select name="status">
-                <option value="all" {% if filters.status == "all" %}selected{% endif %}>All</option>
-                <option value="active" {% if filters.status == "active" %}selected{% endif %}>Active</option>
-                <option value="inactive" {% if filters.status == "inactive" %}selected{% endif %}>Inactive</option>
-            </select>
-        </label>
+        {% if can_view_inactive_catalog %}
+            <label>
+                Status
+                <select name="status">
+                    <option value="all" {% if filters.status == "all" %}selected{% endif %}>All</option>
+                    <option value="active" {% if filters.status == "active" %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if filters.status == "inactive" %}selected{% endif %}>Inactive</option>
+                </select>
+            </label>
+        {% endif %}
 
         <div class="list-filters-actions">
             <button type="submit" class="button">Apply</button>

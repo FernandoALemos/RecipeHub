@@ -47,3 +47,14 @@ Importar
 
 para ver los paquetes y dependencias requeridas e instaladas 
 pip freeze
+
+
+Crear super admin por consola- debe estar en otra base de datos 
+Ejemplo --> db = admin => collection = auth_admin
+"python manage.py createsuperuser"
+Luego pide:
+Usernam: admin
+Email address: admin@....com
+Password:
+Pasword (again):
+Superuser created successfully.

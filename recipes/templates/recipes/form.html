@@ -103,11 +103,11 @@
                         Preparation
                         <input type="text" name="ingredient_preparation" value="{{ ingredient.preparation }}" placeholder="optional">
                     </label>
-                    <button type="button" class="button button-quiet js-remove-ingredient">Remove</button>
+                    <button type="button" class="button button-quiet js-remove-ingredient"><i class="fa-solid fa-trash btn-icon" aria-hidden="true"></i>Remove</button>
                 </div>
             {% endfor %}
         </div>
-        <button type="button" class="button button-ghost" id="add-ingredient">+ Add ingredient</button>
+        <button type="button" class="button button-ghost" id="add-ingredient"><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add ingredient</button>
     </fieldset>
 
     <fieldset>
@@ -123,12 +123,12 @@
                     <div class="step-actions">
                         <button type="button" class="button button-ghost js-move-step-up">Up</button>
                         <button type="button" class="button button-ghost js-move-step-down">Down</button>
-                        <button type="button" class="button button-quiet js-remove-step">Remove</button>
+                        <button type="button" class="button button-quiet js-remove-step"><i class="fa-solid fa-trash btn-icon" aria-hidden="true"></i>Remove</button>
                     </div>
                 </div>
             {% endfor %}
         </div>
-        <button type="button" class="button button-ghost" id="add-step">+ Add step</button>
+        <button type="button" class="button button-ghost" id="add-step"><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add step</button>
     </fieldset>
 
     <label>
@@ -171,7 +171,7 @@
             Preparation
             <input type="text" name="ingredient_preparation" placeholder="optional">
         </label>
-        <button type="button" class="button button-quiet js-remove-ingredient">Remove</button>
+        <button type="button" class="button button-quiet js-remove-ingredient"><i class="fa-solid fa-trash btn-icon" aria-hidden="true"></i>Remove</button>
     </div>
 </template>
 
@@ -185,7 +185,7 @@
         <div class="step-actions">
             <button type="button" class="button button-ghost js-move-step-up">Up</button>
             <button type="button" class="button button-ghost js-move-step-down">Down</button>
-            <button type="button" class="button button-quiet js-remove-step">Remove</button>
+            <button type="button" class="button button-quiet js-remove-step"><i class="fa-solid fa-trash btn-icon" aria-hidden="true"></i>Remove</button>
         </div>
     </div>
 </template>

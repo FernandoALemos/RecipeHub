@@ -9,14 +9,42 @@
     const search = root.querySelector(".js-ingredient-filter-search");
     const list = root.querySelector(".js-ingredient-filter-list");
     const chips = document.querySelector(".js-ingredient-chips");
-    if (!search || !list || !chips) {
+    const navigate = root.dataset.navigate === "true";
+    const navNode = document.getElementById("ingredient-filter-nav");
+    const navConfig = navNode ? JSON.parse(navNode.textContent) : null;
+    if (!search || !list || (!chips && !navigate)) {
         return;
     }
 
     function selectedIds() {
+        if (navigate && navConfig) {
+            return Array.from(navConfig.ingredients || []);
+        }
         return Array.from(chips.querySelectorAll('input[name="ingredients"]')).map(
             (input) => input.value
         );
+    }
+
+    function navigateWithIngredients(nextIngredients) {
+        if (!navConfig) {
+            return;
+        }
+        const params = new URLSearchParams();
+        const current = navConfig.params || {};
+        Object.keys(current).forEach((key) => {
+            const value = current[key];
+            if (!value || (key === "status" && value === "all") || (key === "ingredient_match" && value === "all")) {
+                return;
+            }
+            params.set(key, value);
+        });
+        nextIngredients.forEach((id) => {
+            if (id) {
+                params.append("ingredients", id);
+            }
+        });
+        const query = params.toString();
+        window.location = query ? `${navConfig.basePath}?${query}` : navConfig.basePath;
     }
 
     function filteredProducts(query) {
@@ -88,6 +116,9 @@
     }
 
     function syncChipsVisibility() {
+        if (!chips) {
+            return;
+        }
         chips.hidden = selectedIds().length === 0;
     }
 
@@ -95,6 +126,10 @@
         if (!productId || selectedIds().includes(productId)) {
             search.value = "";
             closeList();
+            return;
+        }
+        if (navigate) {
+            navigateWithIngredients([...selectedIds(), productId]);
             return;
         }
         const chip = document.createElement("span");
@@ -170,17 +205,18 @@
         window.setTimeout(closeList, 120);
     });
 
-    chips.addEventListener("click", (event) => {
-        const button = event.target.closest(".js-remove-ingredient-chip");
-        if (!button) {
-            return;
-        }
-        const chip = button.closest(".ingredient-chip");
-        if (chip) {
-            chip.remove();
-            syncChipsVisibility();
-        }
-    });
-
-    syncChipsVisibility();
+    if (chips) {
+        chips.addEventListener("click", (event) => {
+            const button = event.target.closest(".js-remove-ingredient-chip");
+            if (!button) {
+                return;
+            }
+            const chip = button.closest(".ingredient-chip");
+            if (chip) {
+                chip.remove();
+                syncChipsVisibility();
+            }
+        });
+        syncChipsVisibility();
+    }
 })();

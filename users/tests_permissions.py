@@ -105,18 +105,44 @@ class PermissionMatrixTests(TestCase):
         self.assertEqual(self.client.get("/recipes/").status_code, 200)
         self.assertEqual(self.client.get("/categories/products/").status_code, 200)
 
-        products = self.client.get("/products/")
-        self.assertNotContains(products, "+ Add Product")
+        products = self.client.get("/products/", {"q": "ZZ Perm Product"})
+        self.assertContains(products, "ZZ Perm Product")
+        self.assertNotContains(products, "Add Product")
         self.assertNotContains(products, "/products/zz_perm_product/edit/")
         self.assertNotContains(products, "Suspend")
+        self.assertNotContains(products, "filter-group-title\">Status")
+        self.assertNotContains(products, 'name="status"')
 
-        categories = self.client.get("/categories/products/")
-        self.assertNotContains(categories, "+ Add Category")
+        recipes = self.client.get("/recipes/", {"q": "ZZ Perm Recipe"})
+        self.assertContains(recipes, "ZZ Perm Recipe")
+        self.assertContains(recipes, "/recipes/zz_perm_recipe/")
+        self.assertNotContains(recipes, "Add Recipe")
+        self.assertNotContains(recipes, "/recipes/zz_perm_recipe/edit/")
+        self.assertNotContains(recipes, "Suspend")
+
+        detail = self.client.get("/recipes/zz_perm_recipe/")
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "ZZ Perm Recipe")
+        self.assertNotContains(detail, "/recipes/zz_perm_recipe/edit/")
+
+        categories = self.client.get(
+            "/categories/products/",
+            {"q": "ZZ Perm Category"},
+        )
+        self.assertNotContains(categories, "Add Category")
         self.assertNotContains(categories, "/categories/products/zz_perm_category/edit/")
 
         create = self.client.get("/products/create/")
         self.assertEqual(create.status_code, 302)
         self.assertIn("/login/", create["Location"])
+
+        recipe_create = self.client.get("/recipes/create/")
+        self.assertEqual(recipe_create.status_code, 302)
+        self.assertIn("/login/", recipe_create["Location"])
+
+        recipe_edit = self.client.get("/recipes/zz_perm_recipe/edit/")
+        self.assertEqual(recipe_edit.status_code, 302)
+        self.assertIn("/login/", recipe_edit["Location"])
 
         suspend = self.client.post(
             "/products/zz_perm_product/active/",
@@ -126,16 +152,26 @@ class PermissionMatrixTests(TestCase):
         self.assertIn("/login/", suspend["Location"])
         self.assertTrue(self.db.products.find_one({"name_id": "zz_perm_product"})["active"])
 
+        self.db.recipes.update_one(
+            {"name_id": "zz_perm_recipe"},
+            {"$set": {"active": False}},
+        )
+        self.assertNotContains(self.client.get("/recipes/"), "ZZ Perm Recipe")
+        self.assertEqual(self.client.get("/recipes/zz_perm_recipe/").status_code, 404)
+
     def test_user_can_edit_catalog_but_not_categories_or_suspend(self):
         self._login("zz_perm_user")
 
-        products = self.client.get("/products/")
-        self.assertContains(products, "+ Add Product")
+        products = self.client.get("/products/", {"q": "ZZ Perm Product"})
+        self.assertContains(products, "Add Product")
         self.assertContains(products, "/products/zz_perm_product/edit/")
         self.assertNotContains(products, "Suspend")
 
-        categories = self.client.get("/categories/products/")
-        self.assertNotContains(categories, "+ Add Category")
+        categories = self.client.get(
+            "/categories/products/",
+            {"q": "ZZ Perm Category"},
+        )
+        self.assertNotContains(categories, "Add Category")
         self.assertNotContains(categories, "Suspend")
         self.assertNotContains(categories, "/categories/products/zz_perm_category/edit/")
 
@@ -205,12 +241,15 @@ class PermissionMatrixTests(TestCase):
     def test_admin_can_manage_categories_and_suspend(self):
         self._login("zz_perm_admin")
 
-        categories = self.client.get("/categories/products/")
-        self.assertContains(categories, "+ Add Category")
+        categories = self.client.get(
+            "/categories/products/",
+            {"q": "ZZ Perm Category"},
+        )
+        self.assertContains(categories, "Add Category")
         self.assertContains(categories, "/categories/products/zz_perm_category/edit/")
         self.assertContains(categories, "Suspend")
 
-        products = self.client.get("/products/")
+        products = self.client.get("/products/", {"q": "ZZ Perm Product"})
         self.assertContains(products, "Suspend")
 
         suspend = self.client.post(

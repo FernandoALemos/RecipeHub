@@ -10,6 +10,22 @@ from config.mongo import get_db
 from core.catalog import MEASUREMENT_TYPES, UNITS
 from core.ids import generate_name_id
 from core.notices import already_exists, created, reactivated, suspended, updated
+from core.filters_ui import (
+    build_active_chips,
+    build_choice_options,
+    build_filter_modal_nav,
+    build_status_options,
+    group_options_alphabetically,
+)
+from core.pagination import (
+    DEFAULT_PER_PAGE,
+    combine_mongo_clauses,
+    escape_regex,
+    list_url_with_page,
+    page_number,
+    paginate_collection,
+    status_mongo_clause,
+)
 from core.store import (
     ensure_indexes,
     filters_are_active,
@@ -17,13 +33,18 @@ from core.store import (
     known_measurement_types,
     known_units,
     list_filter_values,
-    list_url_with_filters,
-    matches_product_search,
-    matches_status,
 )
 from users.decorators import admin_required, login_required
-from users.permissions import resolve_active_on_create, resolve_active_on_edit
+from users.permissions import (
+    apply_guest_list_scope,
+    can_view_inactive_catalog,
+    resolve_active_on_create,
+    resolve_active_on_edit,
+)
 from users.session import get_current_user
+
+PRODUCTS_PER_PAGE = DEFAULT_PER_PAGE
+SIDEBAR_VISIBLE = 8
 
 
 def _parse_aliases(raw: str) -> list[str]:
@@ -139,51 +160,140 @@ def _product_form_page(form, errors, categories, is_edit=False, heading="", subm
 
 def _list_redirect(request):
     filters = list_filter_values(request, "category", "unit")
-    return redirect(list_url_with_filters(reverse("product_list"), filters))
+    return redirect(
+        list_url_with_page(
+            reverse("product_list"),
+            filters,
+            page_number(request),
+        )
+    )
+
+
+def _products_mongo_query(db, filters: dict) -> dict:
+    """Push list filters into a MongoDB query so skip/limit stay correct."""
+    clauses: list[dict] = []
+
+    status_clause = status_mongo_clause(filters.get("status") or "all")
+    if status_clause:
+        clauses.append(status_clause)
+
+    query_text = (filters.get("q") or "").strip()
+    if query_text:
+        pattern = escape_regex(query_text)
+        clauses.append(
+            {
+                "$or": [
+                    {"name": {"$regex": pattern, "$options": "i"}},
+                    {"aliases": {"$regex": pattern, "$options": "i"}},
+                ]
+            }
+        )
+
+    category_name_id = (filters.get("category") or "").strip()
+    if category_name_id:
+        category = db.product_categories.find_one({"name_id": category_name_id})
+        if category is None:
+            # No matching category → empty result set.
+            clauses.append({"_id": {"$exists": False}})
+        else:
+            clauses.append({"category_id": category["_id"]})
+
+    unit = (filters.get("unit") or "").strip()
+    if unit:
+        clauses.append(
+            {
+                "$or": [
+                    {"default_unit": unit},
+                    {"allowed_units": unit},
+                ]
+            }
+        )
+
+    return combine_mongo_clauses(clauses)
 
 
 def product_list(request):
     db = get_db()
-    filters = list_filter_values(request, "category", "unit")
+    current_user = get_current_user(request)
+    filters = apply_guest_list_scope(
+        current_user,
+        list_filter_values(request, "category", "unit"),
+    )
+    list_url = reverse("product_list")
+    show_status_filter = can_view_inactive_catalog(current_user)
+    # Guests are scoped to active in Mongo; keep status out of visible URLs/UI.
+    url_filters = dict(filters)
+    if not show_status_filter:
+        url_filters["status"] = "all"
     categories = {item["_id"]: item for item in db.product_categories.find()}
     category_options = [
         {"id": item["name_id"], "name": item["name"]}
         for item in db.product_categories.find().sort("name", 1)
     ]
-    items = []
-    for product in db.products.find().sort("name", 1):
-        active = product.get("active", True)
-        if not matches_status(active, filters["status"]):
-            continue
-        if not matches_product_search(product, filters["q"]):
-            continue
-        category = categories.get(product.get("category_id"))
-        if filters["category"]:
-            if category is None or category.get("name_id") != filters["category"]:
-                continue
-        if filters["unit"]:
-            allowed = product.get("allowed_units", [])
-            default_unit = product.get("default_unit")
-            if filters["unit"] != default_unit and filters["unit"] not in allowed:
-                continue
-        items.append(
-            {
-                **product,
-                "category_name": category["name"] if category else "—",
-                "active": active,
-            }
-        )
+    unit_options = [{"id": code, "name": code} for code, _label in UNITS]
+    mongo_query = _products_mongo_query(db, filters)
+    pagination = paginate_collection(
+        db.products,
+        mongo_query,
+        sort=[("name", 1)],
+        page=page_number(request),
+        per_page=PRODUCTS_PER_PAGE,
+        base_url=list_url,
+        filters=url_filters,
+    )
+    items = [
+        {
+            **product,
+            "category_name": (
+                categories[product["category_id"]]["name"]
+                if product.get("category_id") in categories
+                else "—"
+            ),
+            "active": product.get("active", True),
+        }
+        for product in pagination["items"]
+    ]
+    category_labels = {item["id"]: item["name"] for item in category_options}
+    unit_labels = {item["id"]: item["name"] for item in unit_options}
+    category_filter_options = build_choice_options(
+        list_url, url_filters, "category", category_options
+    )
+    unit_filter_options = build_choice_options(
+        list_url, url_filters, "unit", unit_options
+    )
+    filter_nav = build_filter_modal_nav(
+        list_url,
+        url_filters,
+        scalar_keys=["q", "category", "unit", "status"],
+    )
     return render(
         request,
         "products/list.html",
         {
             "products": items,
-            "filters": filters,
-            "filters_active": filters_are_active(filters),
-            "clear_url": reverse("product_list"),
-            "search_placeholder": "Search by name or alias",
-            "category_options": category_options,
-            "unit_options": UNITS,
+            "filters": url_filters,
+            "filters_active": filters_are_active(url_filters),
+            "clear_url": list_url,
+            "search_placeholder": "Search products by name or alias…",
+            "category_filter_options": category_filter_options,
+            "category_modal_groups": group_options_alphabetically(
+                category_filter_options
+            ),
+            "unit_filter_options": unit_filter_options,
+            "unit_modal_groups": group_options_alphabetically(unit_filter_options),
+            "filter_nav": filter_nav,
+            "status_filter_options": (
+                build_status_options(list_url, url_filters) if show_status_filter else []
+            ),
+            "active_filter_chips": build_active_chips(
+                list_url,
+                url_filters,
+                category_labels=category_labels,
+                unit_labels=unit_labels,
+                show_status=show_status_filter,
+            ),
+            "sidebar_visible": SIDEBAR_VISIBLE,
+            "pagination": pagination,
         },
     )
 

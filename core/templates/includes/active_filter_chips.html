@@ -1,0 +1,17 @@
+{% if active_filter_chips %}
+    <div class="active-filters" aria-label="Active filters">
+        <ul class="active-filter-chips">
+            {% for chip in active_filter_chips %}
+                <li>
+                    <a class="active-filter-chip" href="{{ chip.remove_url }}">
+                        <span>{{ chip.label }}</span>
+                        <span class="active-filter-chip-remove" aria-label="Remove {{ chip.label }}">×</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if clear_url %}
+            <a class="active-filters-clear" href="{{ clear_url }}">Clear all</a>
+        {% endif %}
+    </div>
+{% endif %}

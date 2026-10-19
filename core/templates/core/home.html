@@ -6,16 +6,26 @@
 
 <nav class="home-grid">
     <a class="home-card" href="{% url 'category_list' 'products' %}">
-        Product categories
+        <i class="fa-solid fa-basket-shopping btn-icon" aria-hidden="true"></i>Product categories
         <small>Classify ingredients such as Dairy or Vegetables</small>
     </a>
     <a class="home-card" href="{% url 'category_list' 'recipes' %}">
-        Recipe categories
+        <i class="fa-solid fa-book-open btn-icon" aria-hidden="true"></i>Recipe categories
         <small>Classify dishes such as Desserts or Pasta</small>
     </a>
-    <a class="home-card" href="{% url 'product_list' %}">Products</a>
-    <a class="home-card" href="{% url 'recipe_list' %}">Recipes</a>
-    <span class="home-card disabled">Meal Plans <small>coming later</small></span>
-    <span class="home-card disabled">Shopping Lists <small>coming later</small></span>
+    <a class="home-card" href="{% url 'product_list' %}">
+        <i class="fa-solid fa-carrot btn-icon" aria-hidden="true"></i>Products
+    </a>
+    <a class="home-card" href="{% url 'recipe_list' %}">
+        <i class="fa-solid fa-utensils btn-icon" aria-hidden="true"></i>Recipes
+    </a>
+    <span class="home-card disabled">
+        <i class="fa-solid fa-calendar-days btn-icon" aria-hidden="true"></i>Meal Plans
+        <small>coming later</small>
+    </span>
+    <span class="home-card disabled">
+        <i class="fa-solid fa-cart-shopping btn-icon" aria-hidden="true"></i>Shopping Lists
+        <small>coming later</small>
+    </span>
 </nav>
 {% endblock %}

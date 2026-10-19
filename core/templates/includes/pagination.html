@@ -1,0 +1,51 @@
+{% if pagination.show %}
+<nav class="list-pagination" aria-label="Pagination">
+    <ul class="pagination">
+        {% if pagination.has_previous %}
+            <li class="page-item">
+                <a class="page-link page-jump" href="{{ pagination.first_url }}" aria-label="Primera página">
+                    <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link page-nav" href="{{ pagination.previous_url }}">
+                    <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+                    <span>Anterior</span>
+                </a>
+            </li>
+        {% endif %}
+        {% for item in pagination.pages %}
+            {% if item.ellipsis %}
+                <li class="page-item disabled">
+                    <span class="page-link page-ellipsis">&hellip;</span>
+                </li>
+            {% else %}
+                <li class="page-item {% if item.current %}active{% endif %}">
+                    {% if item.current %}
+                        <span class="page-link" aria-current="page">{{ item.number }}</span>
+                    {% else %}
+                        <a class="page-link" href="{{ item.url }}">{{ item.number }}</a>
+                    {% endif %}
+                </li>
+            {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+            <li class="page-item">
+                <a class="page-link page-nav" href="{{ pagination.next_url }}">
+                    <span>Siguiente</span>
+                    <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link page-jump" href="{{ pagination.last_url }}" aria-label="Última página">
+                    <i class="fa-solid fa-angles-right" aria-hidden="true"></i>
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+    <p class="list-pagination-meta">
+        Page {{ pagination.page }} of {{ pagination.total_pages }}
+        · {{ pagination.total }} result{{ pagination.total|pluralize }}
+    </p>
+</nav>
+{% endif %}
