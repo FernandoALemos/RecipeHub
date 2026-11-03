@@ -253,5 +253,17 @@ def ensure_indexes(db) -> None:
     db.recipe_categories.create_index("name_id", unique=True)
     db.products.create_index("name_id", unique=True)
     db.recipes.create_index("name_id", unique=True)
+    db.product_variants.create_index(
+        [("product_id", 1), ("name_id", 1)],
+        unique=True,
+        name="product_variant_name",
+    )
     db.users.create_index("username", unique=True)
     db.users.create_index("email", unique=True)
+    db.meal_plans.create_index([("user_id", 1), ("start_date", -1)])
+    db.meal_plans.create_index(
+        [("user_id", 1), ("start_date", 1)],
+        unique=True,
+        partialFilterExpression={"status": "active"},
+        name="meal_plan_one_active_week",
+    )

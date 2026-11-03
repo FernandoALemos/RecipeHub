@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ heading }} — RecipeHub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>{{ heading }}</h1>
+    <a href="{% url 'meal_plan_list' %}">Back to list</a>
+</div>
+
+{% if errors %}
+    <ul class="errors">
+        {% for error in errors %}
+            <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post" class="form">
+    {% csrf_token %}
+    <label>
+        Name
+        <input type="text" name="name" value="{{ form.name }}" maxlength="80" required>
+    </label>
+    <label>
+        Week starts
+        <input type="date" name="start_date" value="{{ form.start_date }}" data-week-start required>
+        <p class="meal-week-summary" id="weekSummary" data-week-summary aria-live="polite">{{ week_summary }}</p>
+        <span class="hint">Your plan covers Monday through Sunday. Selecting another day automatically adjusts the date to Monday.</span>
+    </label>
+    <button type="submit">{{ submit_label }}</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'meal_plans/week_preview.js' %}?v=1"></script>
+{% endblock %}

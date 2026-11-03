@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Meal Plans — RecipeHub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Meal Plans</h1>
+    {% if show_login_prompt %}
+        <button
+            type="button"
+            class="button"
+            data-bs-toggle="modal"
+            data-bs-target="#loginRequiredModal"
+            aria-haspopup="dialog"
+        >
+            <i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Create Meal Plan
+        </button>
+    {% else %}
+        <a class="button" href="{% url 'meal_plan_create' %}">
+            <i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Create Meal Plan
+        </a>
+    {% endif %}
+</div>
+
+{% if show_login_prompt %}
+    <p class="lede">A sample week of meals. Nothing here is private. Saving a plan asks you to sign in.</p>
+{% else %}
+    <p class="lede">Organize your weekly meals, manage recipes and plan your shopping lists.</p>
+    <section aria-label="Your Meal Plans">
+        <h2>Your Meal Plans</h2>
+        <p class="meta">Manage your weekly meal schedules</p>
+        {% if plans %}
+            <ul class="meal-plan-list">
+                {% for plan in plans %}
+                    <li class="meal-plan-card">
+                        <div>
+                            <h3>{{ plan.name }}</h3>
+                            <p class="meta">{{ plan.range_label }}</p>
+                            <span class="badge {% if plan.status == 'active' %}badge-active{% else %}badge-inactive{% endif %}">{{ plan.status_label }}</span>
+                            <p class="meta">{{ plan.meal_label }}</p>
+                        </div>
+                        <div class="actions">
+                            <a
+                                class="action-btn action-btn-view"
+                                href="{% url 'meal_plan_detail' plan.id %}"
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                data-bs-title="View"
+                                aria-label="View {{ plan.name }}"
+                            ><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
+                            <a
+                                class="action-btn action-btn-edit"
+                                href="{% url 'meal_plan_edit' plan.id %}"
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                data-bs-title="Edit"
+                                aria-label="Edit {{ plan.name }}"
+                            ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                            {% if plan.status == 'active' %}
+                                {% url 'meal_plan_archive' plan.id as archive_url %}
+                                {% include "includes/confirm_active_button.html" with action_url=archive_url active_value="0" verb="Archive" item_name=plan.name record_label="meal plan" icon="fa-box-archive" variant="suspend" %}
+                            {% else %}
+                                {% url 'meal_plan_reactivate' plan.id as reactivate_url %}
+                                {% include "includes/confirm_active_button.html" with action_url=reactivate_url active_value="1" verb="Reactivate" item_name=plan.name record_label="meal plan" icon="fa-rotate-left" variant="reactivate" %}
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="meal-own">
+                <p class="meta">You don't have any meal plans yet.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}
+
+{% if show_sample %}
+<section class="meal-demo" aria-label="Sample week">
+    <div class="meal-demo-head">
+        <h2>Sample week</h2>
+        <span class="badge badge-example">Example</span>
+    </div>
+    <div class="meal-week">
+        {% for day in demo_days %}
+            <article class="meal-day">
+                <h3>{{ day.name }}</h3>
+                {% for meal in day.meals %}
+                    <div class="meal-slot">
+                        <span class="meal-slot-label">{{ meal.slot }}</span>
+                        <span>{{ meal.name }}</span>
+                    </div>
+                {% endfor %}
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if show_login_prompt %}
+    {% include "components/login_required_modal.html" with modal_title="Sign in to continue" modal_body="Meal plans are saved to your account. Sign in or create an account to start your own plan." %}
+{% endif %}
+{% endblock %}

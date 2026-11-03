@@ -125,22 +125,31 @@
                                     </td>
                                 {% endif %}
                                 <td class="actions">
-                                    <a class="button button-ghost" href="{% url 'recipe_detail' recipe.name_id %}"><i class="fa-solid fa-eye btn-icon" aria-hidden="true"></i>View</a>
+                                    <a
+                                        class="action-btn action-btn-view"
+                                        href="{% url 'recipe_detail' recipe.name_id %}"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        data-bs-title="View"
+                                        aria-label="View {{ recipe.name }}"
+                                    ><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
                                     {% if can_mutate_catalog %}
-                                        <a class="button button-ghost" href="{% url 'recipe_edit' recipe.name_id %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
+                                        <a
+                                            class="action-btn action-btn-edit"
+                                            href="{% url 'recipe_edit' recipe.name_id %}"
+                                            data-bs-toggle="tooltip"
+                                            data-bs-placement="top"
+                                            data-bs-title="Edit"
+                                            aria-label="Edit {{ recipe.name }}"
+                                        ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
                                     {% endif %}
                                     {% if can_manage_active %}
-                                        <form method="post" action="{% url 'recipe_set_active' recipe.name_id %}">
-                                            {% csrf_token %}
-                                            {% include "includes/filter_hidden_fields.html" %}
-                                            {% if recipe.active %}
-                                                <input type="hidden" name="active" value="0">
-                                                <button type="submit" class="button button-quiet">Suspend</button>
-                                            {% else %}
-                                                <input type="hidden" name="active" value="1">
-                                                <button type="submit" class="button">Reactivate</button>
-                                            {% endif %}
-                                        </form>
+                                        {% url 'recipe_set_active' recipe.name_id as active_url %}
+                                        {% if recipe.active %}
+                                            {% include "includes/confirm_active_button.html" with action_url=active_url active_value="0" verb="Suspend" item_name=recipe.name record_label="recipe" icon="fa-ban" variant="suspend" %}
+                                        {% else %}
+                                            {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=recipe.name record_label="recipe" icon="fa-rotate-left" variant="reactivate" %}
+                                        {% endif %}
                                     {% endif %}
                                 </td>
                             </tr>

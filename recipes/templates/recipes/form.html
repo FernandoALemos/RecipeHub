@@ -68,7 +68,7 @@
 
     <fieldset>
         <legend>Ingredients</legend>
-        <p class="hint">Unit starts as the product default. You can change it to another allowed unit for that product.</p>
+        <p class="hint">Unit starts as the product default. You can change it to another allowed unit for that product. Leave the variant on any compatible variant when the recipe does not need a specific one.</p>
         <div class="repeat-list" id="ingredient-list">
             {% for ingredient in form.ingredients %}
                 <div class="ingredient-row">
@@ -88,6 +88,12 @@
                             <ul class="product-combobox-list js-product-list" hidden></ul>
                         </div>
                     </label>
+                    <label>
+                        Variant <span class="hint">(optional)</span>
+                        <select name="ingredient_variant_id" class="js-variant" data-selected="{{ ingredient.variant_id }}" aria-label="Variant">
+                            <option value="">Any compatible variant</option>
+                        </select>
+                    </label>
                     <div class="qty-unit">
                         <label>
                             Quantity
@@ -104,6 +110,7 @@
                         <input type="text" name="ingredient_preparation" value="{{ ingredient.preparation }}" placeholder="optional">
                     </label>
                     <button type="button" class="button button-quiet js-remove-ingredient"><i class="fa-solid fa-trash btn-icon" aria-hidden="true"></i>Remove</button>
+                    <p class="ingredient-summary js-ingredient-summary" aria-live="polite"></p>
                 </div>
             {% endfor %}
         </div>
@@ -156,6 +163,12 @@
                 <ul class="product-combobox-list js-product-list" hidden></ul>
             </div>
         </label>
+        <label>
+            Variant <span class="hint">(optional)</span>
+            <select name="ingredient_variant_id" class="js-variant" data-selected="" aria-label="Variant">
+                <option value="">Any compatible variant</option>
+            </select>
+        </label>
         <div class="qty-unit">
             <label>
                 Quantity
@@ -172,6 +185,7 @@
             <input type="text" name="ingredient_preparation" placeholder="optional">
         </label>
         <button type="button" class="button button-quiet js-remove-ingredient"><i class="fa-solid fa-trash btn-icon" aria-hidden="true"></i>Remove</button>
+        <p class="ingredient-summary js-ingredient-summary" aria-live="polite"></p>
     </div>
 </template>
 
@@ -192,5 +206,5 @@
 
 {{ product_catalog|json_script:"product-catalog" }}
 {{ product_options|json_script:"product-options" }}
-<script src="{% static 'recipes/recipe_form.js' %}?v=3"></script>
+<script src="{% static 'recipes/recipe_form.js' %}?v=4"></script>
 {% endblock %}

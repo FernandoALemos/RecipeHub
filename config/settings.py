@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'products',
     'recipes',
     'users',
+    'meal_plans',
 ]
 
 MIDDLEWARE = [

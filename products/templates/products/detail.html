@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — RecipeHub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <a href="{% url 'product_list' %}">Back to products</a>
+    {% if can_mutate_catalog %}
+        <a class="button" href="{% url 'product_edit' product.name_id %}">Edit product</a>
+    {% endif %}
+</div>
+
+<article class="product-sheet">
+    <header class="product-sheet-head">
+        <div class="product-sheet-mark" aria-hidden="true">
+            <i class="fa-solid {{ mark_icon }}"></i>
+        </div>
+        <div>
+            <h1>{{ product.name }}</h1>
+            <p class="product-sheet-category">Category: {{ product.category_name }}</p>
+            <span class="badge badge-count">{{ variant_count }} variant{{ variant_count|pluralize }}</span>
+        </div>
+    </header>
+
+    {% if variants %}
+        <ul class="product-variants">
+            {% for variant in variants %}
+                <li class="product-variant {% if not variant.active %}is-inactive{% endif %}">
+                    <div class="product-variant-copy">
+                        <span class="product-variant-name">
+                            <i class="fa-solid {{ mark_icon }}" aria-hidden="true"></i>
+                            {{ variant.name }}
+                        </span>
+                        {% if variant.description %}
+                            <p class="product-variant-description">{{ variant.description }}</p>
+                        {% endif %}
+                    </div>
+                    <span class="product-variant-actions">
+                        {% if variant.active %}
+                            <span class="badge badge-active">Active</span>
+                        {% else %}
+                            <span class="badge badge-inactive">Inactive</span>
+                        {% endif %}
+                        {% if can_mutate_catalog %}
+                            <a
+                                class="action-btn action-btn-edit"
+                                href="{% url 'product_variant_edit' product.name_id variant.name_id %}"
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                data-bs-title="Edit"
+                                aria-label="Edit {{ variant.name }}"
+                            ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                        {% endif %}
+                        {% if can_manage_active %}
+                            {% url 'product_variant_set_active' product.name_id variant.name_id as active_url %}
+                            {% if variant.active %}
+                                {% include "includes/confirm_active_button.html" with action_url=active_url active_value="0" verb="Suspend" item_name=variant.name record_label="variant" icon="fa-ban" variant="suspend" %}
+                            {% else %}
+                                {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=variant.name record_label="variant" icon="fa-rotate-left" variant="reactivate" %}
+                            {% endif %}
+                        {% endif %}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="product-variant-empty">No variants yet.</p>
+    {% endif %}
+
+    {% if can_mutate_catalog %}
+        <form method="post" action="{% url 'product_variant_create' product.name_id %}" class="product-sheet-add">
+            {% csrf_token %}
+            {% if add_errors %}
+                <ul class="errors">
+                    {% for error in add_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <div class="product-sheet-add-row">
+                <label class="product-sheet-add-name">
+                    <span class="visually-hidden">Variant name</span>
+                    <input type="text" name="name" value="{{ add_name }}" placeholder="Add new {{ product.name|lower }} variant" required>
+                </label>
+                <button type="submit" class="button">Add</button>
+            </div>
+            <label class="product-sheet-add-description">
+                <span class="visually-hidden">Description</span>
+                <input type="text" name="description" value="{{ add_description }}" placeholder="Optional description">
+            </label>
+        </form>
+    {% endif %}
+</article>
+{% endblock %}

@@ -180,14 +180,20 @@ def _products_mongo_query(db, filters: dict) -> dict:
     query_text = (filters.get("q") or "").strip()
     if query_text:
         pattern = escape_regex(query_text)
-        clauses.append(
-            {
-                "$or": [
-                    {"name": {"$regex": pattern, "$options": "i"}},
-                    {"aliases": {"$regex": pattern, "$options": "i"}},
-                ]
-            }
-        )
+        variant_product_ids = [
+            item["product_id"]
+            for item in db.product_variants.find(
+                {"name": {"$regex": pattern, "$options": "i"}},
+                {"product_id": 1},
+            )
+        ]
+        name_match = [
+            {"name": {"$regex": pattern, "$options": "i"}},
+            {"aliases": {"$regex": pattern, "$options": "i"}},
+        ]
+        if variant_product_ids:
+            name_match.append({"_id": {"$in": variant_product_ids}})
+        clauses.append({"$or": name_match})
 
     category_name_id = (filters.get("category") or "").strip()
     if category_name_id:
@@ -241,6 +247,19 @@ def product_list(request):
         base_url=list_url,
         filters=url_filters,
     )
+    product_ids = [product["_id"] for product in pagination["items"]]
+    variant_counts = {product_id: 0 for product_id in product_ids}
+    if product_ids:
+        count_query = {"product_id": {"$in": product_ids}}
+        if not show_status_filter:
+            count_query["active"] = {"$ne": False}
+        for row in db.product_variants.aggregate(
+            [
+                {"$match": count_query},
+                {"$group": {"_id": "$product_id", "count": {"$sum": 1}}},
+            ]
+        ):
+            variant_counts[row["_id"]] = row["count"]
     items = [
         {
             **product,
@@ -250,6 +269,11 @@ def product_list(request):
                 else "—"
             ),
             "active": product.get("active", True),
+            "variant_count": variant_counts.get(product["_id"], 0),
+            "variant_label": (
+                f"{variant_counts.get(product['_id'], 0)} variant"
+                f"{'' if variant_counts.get(product['_id'], 0) == 1 else 's'}"
+            ),
         }
         for product in pagination["items"]
     ]
@@ -274,7 +298,7 @@ def product_list(request):
             "filters": url_filters,
             "filters_active": filters_are_active(url_filters),
             "clear_url": list_url,
-            "search_placeholder": "Search products by name or alias…",
+            "search_placeholder": "Search products or variants…",
             "category_filter_options": category_filter_options,
             "category_modal_groups": group_options_alphabetically(
                 category_filter_options
@@ -408,6 +432,239 @@ def product_edit(request, name_id):
             name_id=product["name_id"],
         ),
     )
+
+
+CATEGORY_MARKS = {
+    "dairy": "fa-bottle-water",
+    "grains_cereals": "fa-wheat-awn",
+    "flours_starches": "fa-wheat-awn",
+    "eggs": "fa-egg",
+    "fruits": "fa-lemon",
+    "vegetables": "fa-carrot",
+    "herbs_spices": "fa-leaf",
+    "legumes": "fa-seedling",
+    "oils_fats": "fa-droplet",
+    "sweeteners": "fa-cube",
+    "condiments_sauces": "fa-jar",
+    "water_cooking_liquids": "fa-glass-water",
+}
+
+
+def _product_mark(category) -> str:
+    if not category:
+        return "fa-box"
+    return CATEGORY_MARKS.get(category.get("name_id"), "fa-box")
+
+
+def _visible_product(db, name_id, user):
+    product = _get_product_or_404(db, name_id)
+    if not product.get("active", True) and not can_view_inactive_catalog(user):
+        raise Http404("Product not found.")
+    return product
+
+
+def _variant_or_404(db, product, variant_name_id):
+    variant = db.product_variants.find_one(
+        {"product_id": product["_id"], "name_id": variant_name_id}
+    )
+    if variant is None:
+        raise Http404("Variant not found.")
+    return variant
+
+
+def _validate_variant_name(db, product, raw_name, exclude_id=None):
+    name = (raw_name or "").strip()
+    name_id = generate_name_id(name)
+    errors = []
+    taken = False
+    if not name:
+        errors.append("Name is required.")
+    elif not name_id:
+        errors.append("Name could not be converted into a unique name_id.")
+    else:
+        query = {"product_id": product["_id"], "name_id": name_id}
+        if exclude_id is not None:
+            query["_id"] = {"$ne": exclude_id}
+        taken = db.product_variants.find_one(query) is not None
+    return errors, name, name_id, taken
+
+
+def _render_product_detail(
+    request,
+    db,
+    product,
+    add_name="",
+    add_description="",
+    add_errors=None,
+):
+    user = get_current_user(request)
+    category = None
+    if product.get("category_id"):
+        category = db.product_categories.find_one({"_id": product["category_id"]})
+    query = {"product_id": product["_id"]}
+    if not can_view_inactive_catalog(user):
+        query["active"] = {"$ne": False}
+    variants = [
+        {
+            "name": item.get("name", ""),
+            "name_id": item.get("name_id", ""),
+            "description": item.get("description", ""),
+            "active": item.get("active", True),
+        }
+        for item in db.product_variants.find(query).sort("name", 1)
+    ]
+    return render(
+        request,
+        "products/detail.html",
+        {
+            "product": {
+                "name": product.get("name", ""),
+                "name_id": product.get("name_id", ""),
+                "active": product.get("active", True),
+                "category_name": category.get("name") if category else "—",
+            },
+            "mark_icon": _product_mark(category),
+            "variants": variants,
+            "variant_count": len(variants),
+            "add_name": add_name,
+            "add_description": add_description,
+            "add_errors": add_errors or [],
+        },
+    )
+
+
+def product_detail(request, name_id):
+    db = get_db()
+    ensure_indexes(db)
+    product = _visible_product(db, name_id, get_current_user(request))
+    return _render_product_detail(request, db, product)
+
+
+@login_required
+@require_POST
+def product_variant_create(request, name_id):
+    db = get_db()
+    ensure_indexes(db)
+    product = _visible_product(db, name_id, get_current_user(request))
+    description = request.POST.get("description", "").strip()
+    errors, name, variant_name_id, taken = _validate_variant_name(
+        db, product, request.POST.get("name", "")
+    )
+    if taken:
+        already_exists(request, "variant")
+    if errors or taken:
+        return _render_product_detail(
+            request,
+            db,
+            product,
+            add_name=name,
+            add_description=description,
+            add_errors=errors,
+        )
+    try:
+        db.product_variants.insert_one(
+            {
+                "product_id": product["_id"],
+                "name": name,
+                "name_id": variant_name_id,
+                "description": description,
+                "active": resolve_active_on_create(),
+            }
+        )
+    except DuplicateKeyError:
+        already_exists(request, "variant")
+        return _render_product_detail(
+            request,
+            db,
+            product,
+            add_name=name,
+            add_description=description,
+        )
+    created(request, "Variant")
+    return redirect("product_detail", name_id=product["name_id"])
+
+
+@login_required
+def product_variant_edit(request, name_id, variant_name_id):
+    db = get_db()
+    ensure_indexes(db)
+    user = get_current_user(request)
+    product = _visible_product(db, name_id, user)
+    variant = _variant_or_404(db, product, variant_name_id)
+    errors = []
+    form = {
+        "name": variant.get("name", ""),
+        "description": variant.get("description", ""),
+        "active": variant.get("active", True),
+    }
+
+    if request.method == "POST":
+        form = {
+            "name": request.POST.get("name", "").strip(),
+            "description": request.POST.get("description", "").strip(),
+            "active": request.POST.get("active") == "on",
+        }
+        form["active"] = resolve_active_on_edit(
+            user,
+            form["active"],
+            variant.get("active", True),
+        )
+        errors, name, next_name_id, taken = _validate_variant_name(
+            db,
+            product,
+            form["name"],
+            exclude_id=variant["_id"],
+        )
+        form["name"] = name
+        if taken:
+            already_exists(request, "variant")
+        if not errors and not taken:
+            try:
+                db.product_variants.update_one(
+                    {"_id": variant["_id"], "product_id": product["_id"]},
+                    {
+                        "$set": {
+                            "name": name,
+                            "name_id": next_name_id,
+                            "description": form["description"],
+                            "active": form["active"],
+                        }
+                    },
+                )
+            except DuplicateKeyError:
+                already_exists(request, "variant")
+            else:
+                updated(request, "Variant")
+                return redirect("product_detail", name_id=product["name_id"])
+
+    return render(
+        request,
+        "products/variant_form.html",
+        {
+            "product": {"name": product["name"], "name_id": product["name_id"]},
+            "variant_name_id": variant["name_id"],
+            "form": form,
+            "errors": errors,
+        },
+    )
+
+
+@admin_required
+@require_POST
+def product_variant_set_active(request, name_id, variant_name_id):
+    db = get_db()
+    product = _get_product_or_404(db, name_id)
+    variant = _variant_or_404(db, product, variant_name_id)
+    active = request.POST.get("active") == "1"
+    db.product_variants.update_one(
+        {"_id": variant["_id"], "product_id": product["_id"]},
+        {"$set": {"active": active}},
+    )
+    if active:
+        reactivated(request, "Variant")
+    else:
+        suspended(request, "Variant")
+    return redirect("product_detail", name_id=product["name_id"])
 
 
 @admin_required

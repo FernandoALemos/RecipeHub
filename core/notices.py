@@ -47,3 +47,18 @@ def suspended(request, label: str) -> None:
 
 def reactivated(request, label: str) -> None:
     messages.success(request, f"{label} reactivated successfully.")
+
+
+def archived(request, label: str) -> None:
+    messages.warning(request, f"{label} archived successfully.")
+
+
+def meal_added(request, count: int = 1) -> None:
+    if count == 1:
+        messages.success(request, "Meal added.")
+    else:
+        messages.success(request, f"{count} meals added.")
+
+
+def meal_removed(request) -> None:
+    messages.success(request, "Meal removed.")

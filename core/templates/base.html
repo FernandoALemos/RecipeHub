@@ -20,7 +20,7 @@
     </script>
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
-    <link rel="stylesheet" href="{% static 'core/styles.css' %}?v=31">
+    <link rel="stylesheet" href="{% static 'core/styles.css' %}?v=44">
 </head>
 <body>
     <header class="site-header">
@@ -42,10 +42,10 @@
                 <i class="fa-solid fa-utensils" aria-hidden="true"></i>
                 Recipes
             </a>
-            <span class="soon">
+            <a href="{% url 'meal_plan_list' %}" class="{% if '/meal-plans/' in request.path %}active{% endif %}">
                 <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
                 Meal Plans
-            </span>
+            </a>
             <span class="soon">
                 <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
                 Shopping Lists
@@ -90,11 +90,29 @@
             {% endfor %}
         </div>
     {% endif %}
-    <main>
+    <main class="{% block main_class %}{% endblock %}">
         {% block content %}{% endblock %}
     </main>
+    <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-labelledby="confirmActionTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmActionTitle">Confirm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="confirmActionBody" class="mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmActionSubmit">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'core/theme.js' %}?v=2"></script>
+    <script src="{% static 'core/actions.js' %}?v=1"></script>
     <script>
         document.querySelectorAll(".toast").forEach((toast) => {
             const close = toast.querySelector(".toast-close");

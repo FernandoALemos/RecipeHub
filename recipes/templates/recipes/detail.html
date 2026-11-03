@@ -55,6 +55,7 @@
                 <thead>
                     <tr>
                         <th>Product</th>
+                        <th>Variant</th>
                         <th>Quantity</th>
                         <th>Unit</th>
                         <th>Preparation</th>
@@ -64,6 +65,7 @@
                     {% for item in recipe.ingredient_rows %}
                         <tr>
                             <td>{{ item.product_name }}</td>
+                            <td>{{ item.variant_label }}</td>
                             <td>{% if item.quantity is not None %}{{ item.quantity }}{% else %}—{% endif %}</td>
                             <td>{{ item.unit }}</td>
                             <td>{% if item.preparation %}{{ item.preparation }}{% else %}—{% endif %}</td>

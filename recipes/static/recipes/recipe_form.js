@@ -110,16 +110,66 @@
         options[index].scrollIntoView({ block: "nearest" });
     }
 
+    function fillVariants(select, productId, preferred) {
+        const meta = catalog[productId];
+        const current = preferred || "";
+        select.innerHTML = "";
+        const any = document.createElement("option");
+        any.value = "";
+        any.textContent = "Any compatible variant";
+        select.appendChild(any);
+        if (!meta || !meta.variants) {
+            return;
+        }
+        meta.variants.forEach((variant) => {
+            const option = document.createElement("option");
+            option.value = variant.id;
+            option.textContent = variant.name;
+            if (variant.id === current) {
+                option.selected = true;
+            }
+            select.appendChild(option);
+        });
+    }
+
+    function refreshSummary(row) {
+        const summary = row.querySelector(".js-ingredient-summary");
+        if (!summary) {
+            return;
+        }
+        const productId = row.querySelector(".js-product").value;
+        const productName = productNameById(productId);
+        const variantSelect = row.querySelector(".js-variant");
+        const quantity = row.querySelector('[name="ingredient_quantity"]').value.trim();
+        const unit = row.querySelector(".js-unit").value;
+        if (!productName) {
+            summary.textContent = "";
+            return;
+        }
+        const specific = variantSelect && variantSelect.value
+            ? variantSelect.options[variantSelect.selectedIndex].textContent
+            : "";
+        const label = specific || productName + " (any compatible variant)";
+        const amount = quantity && unit ? ", " + quantity + " " + unit : "";
+        summary.textContent = "Ingredient: " + label + amount;
+    }
+
     function selectProduct(row, productId, productName) {
         const hidden = row.querySelector(".js-product");
         const search = row.querySelector(".js-product-search");
         const list = row.querySelector(".js-product-list");
         const unitSelect = row.querySelector(".js-unit");
+        const variantSelect = row.querySelector(".js-variant");
         hidden.value = productId || "";
         search.value = productName || "";
         closeList(list);
         unitSelect.dataset.selected = "";
         fillUnits(unitSelect, hidden.value, "");
+        if (variantSelect) {
+            variantSelect.dataset.selected = "";
+            fillVariants(variantSelect, hidden.value, "");
+        }
+        refreshSummary(row);
         hidden.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
@@ -141,8 +191,13 @@
             if (hidden.value && search.value !== productNameById(hidden.value)) {
                 hidden.value = "";
                 const unitSelect = row.querySelector(".js-unit");
+                const variantSelect = row.querySelector(".js-variant");
                 unitSelect.dataset.selected = "";
                 fillUnits(unitSelect, "", "");
+                if (variantSelect) {
+                    fillVariants(variantSelect, "", "");
+                }
+                refreshSummary(row);
             }
             openList(combobox, search.value);
         });
@@ -211,11 +266,30 @@
     function bindIngredient(row) {
         const productSelect = row.querySelector(".js-product");
         const unitSelect = row.querySelector(".js-unit");
+        const variantSelect = row.querySelector(".js-variant");
         const remove = row.querySelector(".js-remove-ingredient");
         bindProductCombobox(row);
         if (productSelect && unitSelect) {
             fillUnits(unitSelect, productSelect.value, unitSelect.dataset.selected || unitSelect.value);
         }
+        if (variantSelect) {
+            fillVariants(
+                variantSelect,
+                productSelect ? productSelect.value : "",
+                variantSelect.dataset.selected || ""
+            );
+            variantSelect.addEventListener("change", () => refreshSummary(row));
+        }
+        ["ingredient_quantity"].forEach((name) => {
+            const field = row.querySelector('[name="' + name + '"]');
+            if (field) {
+                field.addEventListener("input", () => refreshSummary(row));
+            }
+        });
+        if (unitSelect) {
+            unitSelect.addEventListener("change", () => refreshSummary(row));
+        }
+        refreshSummary(row);
         if (remove) {
             remove.addEventListener("click", () => {
                 const rows = ingredientList.querySelectorAll(".ingredient-row");

@@ -1,0 +1,20 @@
+<div class="modal fade" id="loginRequiredModal" tabindex="-1" aria-labelledby="loginRequiredTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title login-required-title" id="loginRequiredTitle">
+                    <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                    {{ modal_title }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">{{ modal_body }}</p>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-outline-primary" href="{% url 'login' %}?next={{ request.path }}">Sign In</a>
+                <a class="btn btn-primary" href="{% url 'register' %}">Create an Account</a>
+            </div>
+        </div>
+    </div>
+</div>

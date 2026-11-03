@@ -1,0 +1,25 @@
+{% comment %}
+POST control that asks for confirmation before changing active state.
+
+Expects: action_url, active_value ("0" suspend, "1" reactivate),
+verb, item_name, record_label, icon, variant (suspend|reactivate)
+{% endcomment %}
+<form method="post" action="{{ action_url }}" class="action-confirm-form">
+    {% csrf_token %}
+    {% include "includes/filter_hidden_fields.html" %}
+    <input type="hidden" name="active" value="{{ active_value }}">
+    <button
+        type="button"
+        class="action-btn action-btn-{{ variant }} js-confirm-action"
+        data-bs-toggle="tooltip"
+        data-bs-placement="top"
+        data-bs-title="{{ verb }}"
+        aria-label="{{ verb }} {{ item_name }}"
+        data-confirm-title="{{ verb }} {{ record_label }}?"
+        data-confirm-body="Are you sure you want to {{ verb|lower }} {{ item_name }}?"
+        data-confirm-label="{{ verb }}"
+        data-confirm-variant="{{ variant }}"
+    >
+        <i class="fa-solid {{ icon }}" aria-hidden="true"></i>
+    </button>
+</form>

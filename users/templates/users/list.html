@@ -37,23 +37,32 @@
                         </td>
                         <td class="actions">
                             {% if user.can_view %}
-                                <a class="button button-ghost" href="{% url 'user_detail' user.username %}"><i class="fa-solid fa-eye btn-icon" aria-hidden="true"></i>View</a>
+                                <a
+                                    class="action-btn action-btn-view"
+                                    href="{% url 'user_detail' user.username %}"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    data-bs-title="View"
+                                    aria-label="View {{ user.username }}"
+                                ><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
                             {% endif %}
                             {% if user.can_edit %}
-                                <a class="button button-ghost" href="{% url 'user_edit' user.username %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
+                                <a
+                                    class="action-btn action-btn-edit"
+                                    href="{% url 'user_edit' user.username %}"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    data-bs-title="Edit"
+                                    aria-label="Edit {{ user.username }}"
+                                ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
                             {% endif %}
                             {% if user.can_suspend %}
-                                <form method="post" action="{% url 'user_set_active' user.username %}">
-                                    {% csrf_token %}
-                                    {% include "includes/filter_hidden_fields.html" %}
-                                    {% if user.active %}
-                                        <input type="hidden" name="active" value="0">
-                                        <button type="submit" class="button button-quiet">Suspend</button>
-                                    {% else %}
-                                        <input type="hidden" name="active" value="1">
-                                        <button type="submit" class="button">Reactivate</button>
-                                    {% endif %}
-                                </form>
+                                {% url 'user_set_active' user.username as active_url %}
+                                {% if user.active %}
+                                    {% include "includes/confirm_active_button.html" with action_url=active_url active_value="0" verb="Suspend" item_name=user.username record_label="user" icon="fa-ban" variant="suspend" %}
+                                {% else %}
+                                    {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=user.username record_label="user" icon="fa-rotate-left" variant="reactivate" %}
+                                {% endif %}
                             {% endif %}
                         </td>
                     </tr>

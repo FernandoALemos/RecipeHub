@@ -53,6 +53,13 @@ class CatalogPersistenceTests(TestCase):
     def _cleanup_hardening(self):
         self.db.product_categories.delete_many({"name_id": {"$regex": r"^zz_"}})
         self.db.recipe_categories.delete_many({"name_id": {"$regex": r"^zz_"}})
+        zz_products = list(
+            self.db.products.find({"name_id": {"$regex": r"^zz_"}}, {"_id": 1})
+        )
+        if zz_products:
+            self.db.product_variants.delete_many(
+                {"product_id": {"$in": [item["_id"] for item in zz_products]}}
+            )
         self.db.products.delete_many({"name_id": {"$regex": r"^zz_"}})
         self.db.recipes.delete_many({"name_id": {"$regex": r"^zz_"}})
         self.db.users.delete_many(
@@ -581,9 +588,82 @@ class CatalogPersistenceTests(TestCase):
         self.assertEqual(saved["ingredients"][1]["product_id"], oil["_id"])
         self.assertEqual(saved["ingredients"][1]["unit"], "tbsp")
         self.assertNotIn("default_unit", saved["ingredients"][0])
+        self.assertNotIn("variant_id", saved["ingredients"][0])
         self.assertEqual(saved["steps"][0]["step_number"], 1)
         self.assertEqual(saved["steps"][1]["step_number"], 2)
         self.assertContains(response, "Recipe created successfully.")
+
+    def test_recipe_ingredient_can_name_a_variant_or_stay_generic(self):
+        dairy = self.db.product_categories.find_one({"name_id": "dairy"})
+        grains = self.db.product_categories.find_one({"name_id": "grains_cereals"})
+        self.client.post(
+            "/products/create/",
+            {
+                "name": "ZZ Variant Milk",
+                "category_id": str(dairy["_id"]),
+                "measurement_types": ["volume"],
+                "allowed_units": ["ml"],
+                "default_unit": "ml",
+            },
+        )
+        self.client.post(
+            "/products/create/",
+            {
+                "name": "ZZ Variant Rice",
+                "category_id": str(grains["_id"]),
+                "measurement_types": ["mass"],
+                "allowed_units": ["g"],
+                "default_unit": "g",
+            },
+        )
+        self.client.post("/products/zz_variant_milk/variants/", {"name": "Skimmed Milk"})
+        self.client.post("/products/zz_variant_rice/variants/", {"name": "Basmati Rice"})
+        milk = self.db.products.find_one({"name_id": "zz_variant_milk"})
+        rice = self.db.products.find_one({"name_id": "zz_variant_rice"})
+        skimmed = self.db.product_variants.find_one(
+            {"product_id": milk["_id"], "name_id": "skimmed_milk"}
+        )
+        basmati = self.db.product_variants.find_one(
+            {"product_id": rice["_id"], "name_id": "basmati_rice"}
+        )
+        created = self.client.post(
+            "/recipes/create/",
+            self._recipe_payload(
+                name="ZZ Variant Pancakes",
+                ingredient_product_id=[str(milk["_id"]), str(milk["_id"])],
+                ingredient_variant_id=["", str(skimmed["_id"])],
+                ingredient_quantity=["250", "200"],
+                ingredient_unit=["ml", "ml"],
+                ingredient_preparation=["", ""],
+            ),
+            follow=True,
+        )
+        self.assertContains(created, "Recipe created successfully.")
+        saved = self.db.recipes.find_one({"name_id": "zz_variant_pancakes"})
+        self.assertNotIn("variant_id", saved["ingredients"][0])
+        self.assertEqual(saved["ingredients"][0]["quantity"], 250)
+        self.assertEqual(saved["ingredients"][1]["variant_id"], skimmed["_id"])
+        self.assertIsInstance(saved["ingredients"][1]["variant_id"], ObjectId)
+        detail = self.client.get("/recipes/zz_variant_pancakes/")
+        self.assertContains(detail, "Any compatible variant")
+        self.assertContains(detail, "Skimmed Milk")
+        form = self.client.get("/recipes/zz_variant_pancakes/edit/")
+        self.assertContains(form, "Any compatible variant")
+        self.assertContains(form, str(skimmed["_id"]))
+
+        rejected = self.client.post(
+            "/recipes/create/",
+            self._recipe_payload(
+                name="ZZ Mixed Milk",
+                ingredient_product_id=[str(milk["_id"])],
+                ingredient_variant_id=[str(basmati["_id"])],
+                ingredient_quantity=["250"],
+                ingredient_unit=["ml"],
+                ingredient_preparation=[""],
+            ),
+        )
+        self.assertContains(rejected, "ZZ Variant Milk: choose a variant of this product.")
+        self.assertIsNone(self.db.recipes.find_one({"name_id": "zz_mixed_milk"}))
 
     def test_recipe_rejects_unit_outside_allowed_units(self):
         water = self.db.products.find_one({"name_id": "water"})

@@ -77,18 +77,20 @@
                         {% endif %}
                         {% if can_manage_categories %}
                             <td class="actions">
-                                <a class="button button-ghost" href="{% url 'category_edit' kind category.name_id %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
-                                <form method="post" action="{% url 'category_set_active' kind category.name_id %}">
-                                    {% csrf_token %}
-                                    {% include "includes/filter_hidden_fields.html" %}
-                                    {% if category.active %}
-                                        <input type="hidden" name="active" value="0">
-                                        <button type="submit" class="button button-quiet">Suspend</button>
-                                    {% else %}
-                                        <input type="hidden" name="active" value="1">
-                                        <button type="submit" class="button">Reactivate</button>
-                                    {% endif %}
-                                </form>
+                                <a
+                                    class="action-btn action-btn-edit"
+                                    href="{% url 'category_edit' kind category.name_id %}"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    data-bs-title="Edit"
+                                    aria-label="Edit {{ category.name }}"
+                                ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                                {% url 'category_set_active' kind category.name_id as active_url %}
+                                {% if category.active %}
+                                    {% include "includes/confirm_active_button.html" with action_url=active_url active_value="0" verb="Suspend" item_name=category.name record_label="category" icon="fa-ban" variant="suspend" %}
+                                {% else %}
+                                    {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=category.name record_label="category" icon="fa-rotate-left" variant="reactivate" %}
+                                {% endif %}
                             </td>
                         {% endif %}
                     </tr>

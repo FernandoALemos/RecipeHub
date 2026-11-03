@@ -72,9 +72,9 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Name</th>
+                            <th>Product</th>
+                            <th>Variants</th>
                             <th>Category</th>
-                            <th>Default unit</th>
                             {% if can_view_inactive_catalog %}
                                 <th>Status</th>
                             {% endif %}
@@ -86,9 +86,9 @@
                     <tbody>
                         {% for product in products %}
                             <tr {% if not product.active %}class="is-inactive"{% endif %}>
-                                <td><strong>{{ product.name }}</strong></td>
+                                <td><strong><a href="{% url 'product_detail' product.name_id %}">{{ product.name }}</a></strong></td>
+                                <td>{{ product.variant_label }}</td>
                                 <td>{{ product.category_name }}</td>
-                                <td>{{ product.default_unit }}</td>
                                 {% if can_view_inactive_catalog %}
                                     <td>
                                         {% if product.active %}
@@ -100,21 +100,31 @@
                                 {% endif %}
                                 {% if can_mutate_catalog or can_manage_active %}
                                     <td class="actions">
+                                        <a
+                                            class="action-btn action-btn-view"
+                                            href="{% url 'product_detail' product.name_id %}"
+                                            data-bs-toggle="tooltip"
+                                            data-bs-placement="top"
+                                            data-bs-title="View"
+                                            aria-label="View {{ product.name }}"
+                                        ><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
                                         {% if can_mutate_catalog %}
-                                            <a class="button button-ghost" href="{% url 'product_edit' product.name_id %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
+                                            <a
+                                                class="action-btn action-btn-edit"
+                                                href="{% url 'product_edit' product.name_id %}"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                data-bs-title="Edit"
+                                                aria-label="Edit {{ product.name }}"
+                                            ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
                                         {% endif %}
                                         {% if can_manage_active %}
-                                            <form method="post" action="{% url 'product_set_active' product.name_id %}">
-                                                {% csrf_token %}
-                                                {% include "includes/filter_hidden_fields.html" %}
-                                                {% if product.active %}
-                                                    <input type="hidden" name="active" value="0">
-                                                    <button type="submit" class="button button-quiet">Suspend</button>
-                                                {% else %}
-                                                    <input type="hidden" name="active" value="1">
-                                                    <button type="submit" class="button">Reactivate</button>
-                                                {% endif %}
-                                            </form>
+                                            {% url 'product_set_active' product.name_id as active_url %}
+                                            {% if product.active %}
+                                                {% include "includes/confirm_active_button.html" with action_url=active_url active_value="0" verb="Suspend" item_name=product.name record_label="product" icon="fa-ban" variant="suspend" %}
+                                            {% else %}
+                                                {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=product.name record_label="product" icon="fa-rotate-left" variant="reactivate" %}
+                                            {% endif %}
                                         {% endif %}
                                     </td>
                                 {% endif %}

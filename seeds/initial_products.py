@@ -3,13 +3,23 @@
 PRODUCTS = [
     # Lácteos y huevos
     {
-        "name": "Whole Milk",
-        "description": "Whole cow's milk",
-        "aliases": ["milk"],
+        "name": "Milk",
+        "description": "Cow's milk family",
+        "aliases": [],
         "category_name_id": "dairy",
         "measurement_types": ["volume", "culinary_volume"],
         "allowed_units": ["ml", "l", "cup", "tbsp"],
         "default_unit": "ml",
+        "active": True,
+    },
+    {
+        "name": "Cheese",
+        "description": "Cheese family for hard, soft and spreadable types",
+        "aliases": [],
+        "category_name_id": "dairy",
+        "measurement_types": ["mass"],
+        "allowed_units": ["g", "kg"],
+        "default_unit": "g",
         "active": True,
     },
     {
@@ -105,12 +115,22 @@ PRODUCTS = [
     },
     # Harinas, cereales y legumbres
     {
-        "name": "Wheat Flour 000",
-        "description": "Refined wheat flour",
-        "aliases": ["flour"],
+        "name": "Flour",
+        "description": "Wheat flour family",
+        "aliases": [],
         "category_name_id": "flours_starches",
         "measurement_types": ["mass", "culinary_volume"],
         "allowed_units": ["g", "kg", "cup", "tbsp"],
+        "default_unit": "g",
+        "active": True,
+    },
+    {
+        "name": "Yeast",
+        "description": "Baking yeast family",
+        "aliases": [],
+        "category_name_id": "other",
+        "measurement_types": ["mass"],
+        "allowed_units": ["g", "tsp", "tbsp"],
         "default_unit": "g",
         "active": True,
     },
@@ -126,7 +146,7 @@ PRODUCTS = [
     },
     {
         "name": "Rice",
-        "description": "Uncooked rice",
+        "description": "Uncooked rice family",
         "aliases": [],
         "category_name_id": "grains_cereals",
         "measurement_types": ["mass", "culinary_volume"],

@@ -104,8 +104,19 @@ def _get_recipe_or_404(db, name_id):
     return recipe
 
 
-def _product_catalog(db, include_ids=None):
+def _posted_variant_ids(post):
+    found = []
+    for raw in post.getlist("ingredient_variant_id"):
+        try:
+            found.append(ObjectId(raw.strip()))
+        except (InvalidId, TypeError, AttributeError):
+            continue
+    return found
+
+
+def _product_catalog(db, include_ids=None, include_variant_ids=None):
     include_ids = set(include_ids or [])
+    include_variant_ids = set(include_variant_ids or [])
     options = []
     catalog = {}
     by_id = {}
@@ -121,9 +132,25 @@ def _product_catalog(db, include_ids=None):
         catalog[pid] = {
             "allowed_units": product.get("allowed_units", []),
             "default_unit": product.get("default_unit") or "",
+            "variants": [],
         }
         by_id[product["_id"]] = product
-    return options, catalog, by_id
+    variants_by_id = {}
+    if by_id:
+        for variant in db.product_variants.find(
+            {"product_id": {"$in": list(by_id)}}
+        ).sort("name", 1):
+            variants_by_id[variant["_id"]] = variant
+            active = variant.get("active", True)
+            if not active and variant["_id"] not in include_variant_ids:
+                continue
+            name = variant.get("name", "")
+            if not active:
+                name = f"{name} (suspended)"
+            catalog[str(variant["product_id"])]["variants"].append(
+                {"id": str(variant["_id"]), "name": name}
+            )
+    return options, catalog, by_id, variants_by_id
 
 
 def _recipe_category_options(db, include_ids=None):
@@ -150,7 +177,7 @@ def _empty_form():
         "tags": "",
         "category_ids": [],
         "ingredients": [
-            {"product_id": "", "quantity": "", "unit": "", "preparation": ""},
+            {"product_id": "", "variant_id": "", "quantity": "", "unit": "", "preparation": ""},
         ],
         "steps": [{"description": ""}],
     }
@@ -160,6 +187,7 @@ def _form_from_recipe(recipe):
     ingredients = [
         {
             "product_id": str(item.get("product_id", "")),
+            "variant_id": str(item.get("variant_id") or ""),
             "quantity": "" if item.get("quantity") is None else item.get("quantity"),
             "unit": item.get("unit", ""),
             "preparation": item.get("preparation", ""),
@@ -184,31 +212,41 @@ def _form_from_recipe(recipe):
         "tags": ", ".join(recipe.get("tags", [])),
         "category_ids": [str(category_id) for category_id in recipe.get("category_ids", [])],
         "ingredients": ingredients
-        or [{"product_id": "", "quantity": "", "unit": "", "preparation": ""}],
+        or [{"product_id": "", "variant_id": "", "quantity": "", "unit": "", "preparation": ""}],
         "steps": steps or [{"description": ""}],
     }
 
 
-def _collect_ingredients(post, products_by_id):
+def _collect_ingredients(post, products_by_id, variants_by_id):
     errors = []
     form_rows = []
     saved = []
     product_ids = post.getlist("ingredient_product_id")
+    variant_ids = post.getlist("ingredient_variant_id")
     quantities = post.getlist("ingredient_quantity")
     units = post.getlist("ingredient_unit")
     preparations = post.getlist("ingredient_preparation")
-    count = max(len(product_ids), len(quantities), len(units), len(preparations), 1)
+    count = max(
+        len(product_ids),
+        len(variant_ids),
+        len(quantities),
+        len(units),
+        len(preparations),
+        1,
+    )
 
     for index in range(count):
         product_id = product_ids[index].strip() if index < len(product_ids) else ""
+        variant_id = variant_ids[index].strip() if index < len(variant_ids) else ""
         quantity_raw = quantities[index].strip() if index < len(quantities) else ""
         unit = units[index].strip() if index < len(units) else ""
         preparation = preparations[index].strip() if index < len(preparations) else ""
-        if not product_id and not quantity_raw and not unit and not preparation:
+        if not any((product_id, variant_id, quantity_raw, unit, preparation)):
             continue
 
         row = {
             "product_id": product_id,
+            "variant_id": variant_id,
             "quantity": quantity_raw,
             "unit": unit,
             "preparation": preparation,
@@ -225,6 +263,16 @@ def _collect_ingredients(post, products_by_id):
             errors.append("Each ingredient must use an existing product.")
             continue
 
+        variant = None
+        if variant_id:
+            try:
+                variant = variants_by_id.get(ObjectId(variant_id))
+            except InvalidId:
+                variant = None
+            if variant is None or variant.get("product_id") != product["_id"]:
+                errors.append(f"{product['name']}: choose a variant of this product.")
+                variant = None
+
         allowed = product.get("allowed_units", [])
         quantity, quantity_error = _parse_quantity(quantity_raw, unit)
         if quantity_error:
@@ -236,18 +284,21 @@ def _collect_ingredients(post, products_by_id):
                 f"{product['name']}: unit '{unit}' is not allowed. "
                 f"Use one of: {', '.join(allowed)}."
             )
-        elif quantity_error is None:
-            saved.append(
-                {
-                    "product_id": product["_id"],
-                    "quantity": quantity,
-                    "unit": unit,
-                    "preparation": preparation,
-                }
-            )
+        elif quantity_error is None and (not variant_id or variant is not None):
+            ingredient = {
+                "product_id": product["_id"],
+                "quantity": quantity,
+                "unit": unit,
+                "preparation": preparation,
+            }
+            if variant is not None:
+                ingredient["variant_id"] = variant["_id"]
+            saved.append(ingredient)
 
     if not form_rows:
-        form_rows = [{"product_id": "", "quantity": "", "unit": "", "preparation": ""}]
+        form_rows = [
+            {"product_id": "", "variant_id": "", "quantity": "", "unit": "", "preparation": ""}
+        ]
         errors.append("Add at least one ingredient.")
     return form_rows, saved, errors
 
@@ -290,7 +341,7 @@ def _collect_categories(post, db):
     return selected, saved, errors
 
 
-def _process_recipe_post(request, db, products_by_id, exclude_id=None):
+def _process_recipe_post(request, db, products_by_id, variants_by_id, exclude_id=None):
     form = _empty_form()
     form["name"] = request.POST.get("name", "").strip()
     form["description"] = request.POST.get("description", "").strip()
@@ -303,6 +354,7 @@ def _process_recipe_post(request, db, products_by_id, exclude_id=None):
     form["ingredients"], ingredients, ingredient_errors = _collect_ingredients(
         request.POST,
         products_by_id,
+        variants_by_id,
     )
     form["steps"], steps, step_errors = _collect_steps(request.POST)
 
@@ -388,6 +440,17 @@ def _step_number(step, index):
 def _decorate_recipe(recipe, db):
     categories = {item["_id"]: item for item in db.recipe_categories.find()}
     products = {item["_id"]: item for item in db.products.find()}
+    variant_ids = [
+        item.get("variant_id")
+        for item in recipe.get("ingredients", [])
+        if item.get("variant_id")
+    ]
+    variants = {}
+    if variant_ids:
+        variants = {
+            item["_id"]: item
+            for item in db.product_variants.find({"_id": {"$in": variant_ids}})
+        }
     names = [
         categories[category_id]["name"]
         for category_id in recipe.get("category_ids", [])
@@ -396,9 +459,17 @@ def _decorate_recipe(recipe, db):
     ingredients = []
     for item in recipe.get("ingredients", []):
         product = products.get(item.get("product_id"))
+        variant = variants.get(item.get("variant_id"))
+        if item.get("variant_id") and variant is None:
+            variant_label = "Unavailable"
+        elif variant:
+            variant_label = variant.get("name", "")
+        else:
+            variant_label = "Any compatible variant"
         ingredients.append(
             {
                 "product_name": product["name"] if product else "—",
+                "variant_label": variant_label,
                 "quantity": item.get("quantity"),
                 "unit": item.get("unit", ""),
                 "preparation": item.get("preparation", ""),
@@ -697,13 +768,22 @@ def recipe_detail(request, name_id):
 def recipe_create(request):
     db = get_db()
     ensure_indexes(db)
-    product_options, product_catalog, products_by_id = _product_catalog(db)
+    include_variants = _posted_variant_ids(request.POST) if request.method == "POST" else []
+    product_options, product_catalog, products_by_id, variants_by_id = _product_catalog(
+        db,
+        include_variant_ids=include_variants,
+    )
     category_options = _recipe_category_options(db)
     errors = []
     form = _empty_form()
 
     if request.method == "POST":
-        form, errors, document, name_taken = _process_recipe_post(request, db, products_by_id)
+        form, errors, document, name_taken = _process_recipe_post(
+            request,
+            db,
+            products_by_id,
+            variants_by_id,
+        )
         if name_taken:
             already_exists(request, "recipe")
         if document is not None:
@@ -737,9 +817,17 @@ def recipe_edit(request, name_id):
     ensure_indexes(db)
     recipe = _get_recipe_or_404(db, name_id)
     include_products = [item.get("product_id") for item in recipe.get("ingredients", [])]
-    product_options, product_catalog, products_by_id = _product_catalog(
+    include_variants = [
+        item.get("variant_id")
+        for item in recipe.get("ingredients", [])
+        if item.get("variant_id")
+    ]
+    if request.method == "POST":
+        include_variants.extend(_posted_variant_ids(request.POST))
+    product_options, product_catalog, products_by_id, variants_by_id = _product_catalog(
         db,
         include_ids=include_products,
+        include_variant_ids=include_variants,
     )
     category_options = _recipe_category_options(db, include_ids=recipe.get("category_ids", []))
     errors = []
@@ -750,6 +838,7 @@ def recipe_edit(request, name_id):
             request,
             db,
             products_by_id,
+            variants_by_id,
             exclude_id=recipe["_id"],
         )
         if name_taken:
