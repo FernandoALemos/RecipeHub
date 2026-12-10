@@ -1,6 +1,13 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ heading }} — RecipeHub{% endblock %}
+
+{% block extra_css %}
+{% if supports_images %}
+<link rel="stylesheet" href="{% static 'css/categories.css' %}?v=6">
+{% endif %}
+{% endblock %}
 
 {% block content %}
 <nav class="subnav">
@@ -21,7 +28,7 @@
     </ul>
 {% endif %}
 
-<form method="post" class="form">
+<form method="post" class="form category-form">
     {% csrf_token %}
     <label>
         Name
@@ -34,6 +41,40 @@
         Description
         <textarea name="description" rows="3">{{ form.description }}</textarea>
     </label>
+
+    {% if supports_images %}
+        <div class="category-image-field">
+            <label for="category-image">Image</label>
+            <div class="category-image-picker">
+                <img
+                    id="category-image-preview"
+                    class="category-image-preview"
+                    src="{{ selected_image_url }}?v=1"
+                    alt="Selected category image preview"
+                >
+                <select
+                    id="category-image"
+                    name="image"
+                    class="category-image-select"
+                    data-category-image-select
+                >
+                    {% for choice in image_choices %}
+                        <option
+                            value="{{ choice.value }}"
+                            data-preview-url="{{ choice.preview_url }}?v=1"
+                            {% if choice.value == selected_image %}selected{% endif %}
+                        >{{ choice.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if kind == "recipes" %}
+                <p class="hint">Leave Automatic to use the photo matched by <code>name_id</code>. A custom library image overrides it; otherwise the generic placeholder is used.</p>
+            {% else %}
+                <p class="hint">Choose a gastronomic image from the shared library. New categories without a match use the default image.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
     {% if is_edit %}
         <label class="check">
             <input type="checkbox" name="active" {% if form.active %}checked{% endif %}>
@@ -42,4 +83,10 @@
     {% endif %}
     <button type="submit">{{ submit_label }}</button>
 </form>
+{% endblock %}
+
+{% block scripts %}
+{% if supports_images %}
+<script src="{% static 'js/category-image-preview.js' %}?v=1"></script>
+{% endif %}
 {% endblock %}

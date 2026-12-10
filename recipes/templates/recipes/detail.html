@@ -1,94 +1,211 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ recipe.name }} — RecipeHub{% endblock %}
 
+{% block main_class %}recipe-detail-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/recipe-detail.css' %}?v=1">
+{% endblock %}
+
 {% block content %}
-<div class="page-head">
-    <h1>{{ recipe.name }}</h1>
-    <div class="actions">
-        {% if can_mutate_catalog %}
-            <a class="button button-ghost" href="{% url 'recipe_edit' recipe.name_id %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
-        {% endif %}
-        <a href="{% url 'recipe_list' %}">Back to list</a>
-    </div>
+<div class="page-head recipe-detail-head">
+    <a href="{% url 'recipe_list' %}">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        Back to recipes
+    </a>
+    {% if can_mutate_catalog %}
+        <a class="button button-ghost" href="{% url 'recipe_edit' recipe.name_id %}">
+            <i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>
+            Edit recipe
+        </a>
+    {% endif %}
 </div>
 
-<section class="recipe-section">
-    <h2>General</h2>
-    <dl class="detail-dl">
-        <dt>Name</dt>
-        <dd>{{ recipe.name }}</dd>
-        <dt>Recipe Category</dt>
-        <dd>{{ recipe.category_names }}</dd>
-        <dt>Description</dt>
-        <dd>{% if recipe.description %}{{ recipe.description }}{% else %}—{% endif %}</dd>
-        <dt>Preparation time</dt>
-        <dd>{{ recipe.prep_time_label }}</dd>
-        <dt>Cooking time</dt>
-        <dd>{{ recipe.cook_time_label }}</dd>
-        <dt>Servings</dt>
-        <dd>{{ recipe.servings }}</dd>
-        <dt>Difficulty</dt>
-        <dd>{{ recipe.difficulty_label }}</dd>
-        {% if can_view_inactive_catalog %}
-            <dt>Status</dt>
-            <dd>
+<article class="recipe-detail-hero">
+    <div class="recipe-detail-info">
+        <div class="recipe-detail-title-block">
+            <h1>{{ recipe.name }}</h1>
+            {% include "includes/favorite_button.html" with favorite_type="recipe" favorite_id=recipe.id favorite_name=recipe.name is_favorite=recipe.is_favorite %}
+            {% if can_view_inactive_catalog %}
                 {% if recipe.active %}
                     <span class="badge badge-active">Active</span>
                 {% else %}
                     <span class="badge badge-inactive">Inactive</span>
                 {% endif %}
-            </dd>
-        {% endif %}
-        {% if recipe.tag_labels %}
-            <dt>Tags</dt>
-            <dd>{{ recipe.tag_labels|join:", " }}</dd>
-        {% endif %}
-    </dl>
-</section>
+            {% endif %}
+        </div>
 
-<section class="recipe-section">
-    <h2>Ingredients</h2>
+        <p class="recipe-detail-categories">{{ recipe.category_line }}</p>
+
+        {% if recipe.description %}
+            <p class="recipe-detail-description">{{ recipe.description }}</p>
+        {% endif %}
+
+        <dl class="recipe-detail-facts">
+            <div>
+                <dt>
+                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                    Preparation time
+                </dt>
+                <dd>{{ recipe.prep_time_label }}</dd>
+            </div>
+            <div>
+                <dt>
+                    <i class="fa-solid fa-fire-burner" aria-hidden="true"></i>
+                    Cooking time
+                </dt>
+                <dd>{{ recipe.cook_time_label }}</dd>
+            </div>
+            <div>
+                <dt>
+                    <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                    Total time
+                </dt>
+                <dd class="is-emphasis">{{ recipe.total_time_label }}</dd>
+            </div>
+            <div>
+                <dt>
+                    <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+                    Servings
+                </dt>
+                <dd>{{ recipe.servings_label }}</dd>
+            </div>
+            <div>
+                <dt>
+                    <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                    Difficulty
+                </dt>
+                <dd class="recipe-detail-difficulty is-{{ recipe.difficulty_code|default:'medium' }}">
+                    {{ recipe.difficulty_label }}
+                </dd>
+            </div>
+        </dl>
+
+        {% if recipe.tag_labels %}
+            <ul class="recipe-detail-tags" aria-label="Tags">
+                {% for tag in recipe.tag_labels %}
+                    <li>{{ tag }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <div class="recipe-detail-media">
+        <img
+            class="recipe-detail-image"
+            src="{{ recipe.image_url }}?v=1"
+            alt="{{ recipe.name }}"
+        >
+    </div>
+</article>
+
+<section
+    class="recipe-detail-panel"
+    aria-labelledby="recipe-ingredients-title"
+    data-recipe-ingredients
+    data-base-servings="{{ recipe.servings_base }}"
+    data-recipe-id="{{ recipe.name_id }}"
+>
+    <header class="recipe-detail-panel-head">
+        <h2 id="recipe-ingredients-title">
+            <i class="fa-solid fa-carrot" aria-hidden="true"></i>
+            Ingredients
+        </h2>
+        <div class="recipe-servings-control" aria-label="Adjust servings">
+            <span class="recipe-servings-label">Servings</span>
+            <div class="recipe-servings-stepper">
+                <button
+                    type="button"
+                    class="recipe-servings-btn"
+                    data-servings-delta="-1"
+                    aria-label="Decrease servings"
+                >−</button>
+                <span class="recipe-servings-value" data-servings-value>{{ recipe.servings_base }}</span>
+                <button
+                    type="button"
+                    class="recipe-servings-btn"
+                    data-servings-delta="1"
+                    aria-label="Increase servings"
+                >+</button>
+            </div>
+        </div>
+    </header>
+
     {% if recipe.ingredient_rows %}
-        <div class="table-wrap">
-            <table class="data-table">
+        <div class="recipe-ingredients-table-wrap">
+            <table class="recipe-ingredients-table">
                 <thead>
                     <tr>
-                        <th>Product</th>
-                        <th>Variant</th>
-                        <th>Quantity</th>
-                        <th>Unit</th>
-                        <th>Preparation</th>
+                        <th scope="col">Product</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Preparation</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for item in recipe.ingredient_rows %}
                         <tr>
-                            <td>{{ item.product_name }}</td>
-                            <td>{{ item.variant_label }}</td>
-                            <td>{% if item.quantity is not None %}{{ item.quantity }}{% else %}—{% endif %}</td>
-                            <td>{{ item.unit }}</td>
-                            <td>{% if item.preparation %}{{ item.preparation }}{% else %}—{% endif %}</td>
+                            <td>
+                                <label class="recipe-ingredient-product">
+                                    <input
+                                        type="checkbox"
+                                        class="recipe-ingredient-check"
+                                        data-ingredient-check
+                                        data-ingredient-key="{{ forloop.counter0 }}"
+                                    >
+                                    <span>{{ item.display_name }}</span>
+                                </label>
+                            </td>
+                            <td>
+                                <span
+                                    data-ingredient-qty
+                                    data-base-qty="{% if item.quantity_base is not None %}{{ item.quantity_base }}{% endif %}"
+                                    data-unit="{{ item.unit }}"
+                                >{{ item.quantity_label }}</span>
+                            </td>
+                            <td>{{ item.preparation }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     {% else %}
-        <p>No ingredients.</p>
+        <p class="recipe-detail-empty">No ingredients.</p>
     {% endif %}
 </section>
 
-<section class="recipe-section">
-    <h2>Preparation</h2>
+<section class="recipe-detail-panel" aria-labelledby="recipe-instructions-title">
+    <header class="recipe-detail-panel-head">
+        <h2 id="recipe-instructions-title">
+            <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+            Instructions
+        </h2>
+    </header>
+
     {% if recipe.step_rows %}
-        <ol class="step-list">
+        <ol class="recipe-steps">
             {% for step in recipe.step_rows %}
-                <li value="{{ step.step_number }}">{{ step.description }}</li>
+                <li class="recipe-step">
+                    <span class="recipe-step-number" aria-hidden="true">{{ step.step_number }}</span>
+                    <div class="recipe-step-copy">
+                        {% if step.title %}
+                            <h3 class="recipe-step-title">{{ step.title }}</h3>
+                        {% endif %}
+                        <p class="recipe-step-body">{{ step.body|linebreaksbr }}</p>
+                    </div>
+                </li>
             {% endfor %}
         </ol>
     {% else %}
-        <p>No steps.</p>
+        <p class="recipe-detail-empty">No steps.</p>
     {% endif %}
 </section>
+{% if not current_user %}
+    {% include "components/login_required_modal.html" with modal_title="Sign in to continue" modal_body="Favorites are saved to your account. Sign in or create an account to keep recipes and products." %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/recipe-detail.js' %}?v=1"></script>
 {% endblock %}

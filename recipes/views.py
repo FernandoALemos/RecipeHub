@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 from pymongo.errors import DuplicateKeyError
 
 from config.mongo import get_db
+from core.entity_images import normalize_image_doc
 from core.ids import generate_name_id
 from core.notices import already_exists, created, reactivated, suspended, updated
 from core.filters_ui import (
@@ -19,7 +20,6 @@ from core.filters_ui import (
     group_options_alphabetically,
 )
 from core.pagination import (
-    DEFAULT_PER_PAGE,
     combine_mongo_clauses,
     escape_regex,
     list_url_with_page,
@@ -27,6 +27,8 @@ from core.pagination import (
     paginate_collection,
     status_mongo_clause,
 )
+from favorites.store import favorite_ids, is_favorite
+from users.session import get_current_user
 from core.store import (
     TIME_FILTER_OPTIONS,
     ensure_indexes,
@@ -41,10 +43,20 @@ from core.store import (
 from users.decorators import admin_required, login_required
 from users.permissions import (
     apply_guest_list_scope,
+    can_manage_recipe_images,
     can_view_inactive_catalog,
     resolve_active_on_create,
 )
 from users.session import get_current_user
+
+from .images import (
+    empty_image,
+    image_form_state,
+    process_image_post,
+    recipe_image_url,
+    recipe_placeholder_url,
+    recipe_upload_path,
+)
 
 DIFFICULTIES = [
     ("easy", "Easy"),
@@ -52,7 +64,7 @@ DIFFICULTIES = [
     ("hard", "Hard"),
 ]
 DIFFICULTY_LABELS = dict(DIFFICULTIES)
-RECIPES_PER_PAGE = DEFAULT_PER_PAGE
+RECIPES_PER_PAGE = 18
 SIDEBAR_VISIBLE = 8
 
 
@@ -410,7 +422,13 @@ def _recipe_form_page(
     name_id="",
     back_url="",
     back_label="Back to list",
+    image_field=None,
 ):
+    if image_field is None:
+        image_field = image_form_state(
+            empty_image(),
+            fallback_url=recipe_placeholder_url(),
+        )
     return {
         "form": form,
         "errors": errors,
@@ -424,7 +442,28 @@ def _recipe_form_page(
         "name_id": name_id,
         "back_url": back_url,
         "back_label": back_label,
+        "image_field": image_field,
     }
+
+
+def _recipe_image_field(stored) -> dict:
+    return image_form_state(
+        stored,
+        fallback_url=recipe_placeholder_url(),
+    )
+
+
+def _apply_recipe_image(request, *, current, name_id: str):
+    """Process upload/URL/clear for a recipe when the user may manage images."""
+    user = get_current_user(request)
+    if not can_manage_recipe_images(user):
+        return normalize_image_doc(current), []
+    return process_image_post(
+        request.POST,
+        request.FILES,
+        current=current,
+        target_relative_path=recipe_upload_path(name_id),
+    )
 
 
 def _minutes_label(value):
@@ -435,6 +474,29 @@ def _minutes_label(value):
 
 def _step_number(step, index):
     return step.get("step_number") or step.get("order") or index + 1
+
+
+def _format_quantity_display(quantity, unit: str) -> str:
+    if quantity is None or quantity == "":
+        if unit == "to_taste":
+            return "to taste"
+        return "—"
+    if isinstance(quantity, float) and quantity.is_integer():
+        quantity = int(quantity)
+    unit_label = (unit or "").strip()
+    if not unit_label or unit_label == "to_taste":
+        return str(quantity)
+    return f"{quantity} {unit_label}"
+
+
+def _split_step_description(raw: str) -> tuple[str, str]:
+    text = (raw or "").strip()
+    if not text:
+        return "", ""
+    if "\n\n" in text:
+        title, _, body = text.partition("\n\n")
+        return title.strip(), body.strip()
+    return "", text
 
 
 def _decorate_recipe(recipe, db):
@@ -465,14 +527,25 @@ def _decorate_recipe(recipe, db):
         elif variant:
             variant_label = variant.get("name", "")
         else:
-            variant_label = "Any compatible variant"
+            variant_label = ""
+        quantity = item.get("quantity")
+        unit = item.get("unit", "")
+        product_name = product["name"] if product else "—"
+        # Keep "Any compatible variant" in storage semantics, but hide it in the UI.
+        if variant_label and variant_label != "Any compatible variant":
+            display_name = f"{product_name} ({variant_label})"
+        else:
+            display_name = product_name
         ingredients.append(
             {
-                "product_name": product["name"] if product else "—",
-                "variant_label": variant_label,
-                "quantity": item.get("quantity"),
-                "unit": item.get("unit", ""),
-                "preparation": item.get("preparation", ""),
+                "product_name": product_name,
+                "display_name": display_name,
+                "variant_label": variant_label or "",
+                "quantity": quantity,
+                "quantity_base": quantity if isinstance(quantity, (int, float)) else None,
+                "unit": unit,
+                "quantity_label": _format_quantity_display(quantity, unit),
+                "preparation": item.get("preparation", "") or "—",
             }
         )
     steps = sorted(
@@ -480,18 +553,39 @@ def _decorate_recipe(recipe, db):
             {
                 "step_number": _step_number(item, index),
                 "description": item.get("description", ""),
+                "title": _split_step_description(item.get("description", ""))[0],
+                "body": _split_step_description(item.get("description", ""))[1],
             }
             for index, item in enumerate(recipe.get("steps", []))
         ),
         key=lambda item: item["step_number"],
     )
+    prep = recipe.get("prep_time_minutes")
+    cook = recipe.get("cook_time_minutes")
+    total_minutes = None
+    if isinstance(prep, int) or isinstance(cook, int):
+        total_minutes = (prep or 0) + (cook or 0)
+    servings = recipe.get("servings")
+    try:
+        servings_base = int(servings)
+    except (TypeError, ValueError):
+        servings_base = 1 if servings not in (None, "") else 1
+    if servings_base < 1:
+        servings_base = 1
+    difficulty = recipe.get("difficulty") or ""
     return {
         **recipe,
         "category_names": ", ".join(names) if names else "—",
+        "category_line": " • ".join(names) if names else "—",
         "active": recipe.get("active", True),
-        "difficulty_label": DIFFICULTY_LABELS.get(recipe.get("difficulty"), recipe.get("difficulty") or "—"),
-        "prep_time_label": _minutes_label(recipe.get("prep_time_minutes")),
-        "cook_time_label": _minutes_label(recipe.get("cook_time_minutes")),
+        "difficulty_label": DIFFICULTY_LABELS.get(difficulty, difficulty or "—"),
+        "difficulty_code": difficulty,
+        "prep_time_label": _minutes_label(prep),
+        "cook_time_label": _minutes_label(cook),
+        "total_time_label": _minutes_label(total_minutes),
+        "servings_base": servings_base,
+        "servings_label": f"{servings_base} people" if servings_base != 1 else "1 person",
+        "image_url": recipe_image_url(recipe),
         "ingredient_rows": ingredients,
         "step_rows": steps,
         "tag_labels": recipe.get("tags", []),
@@ -661,6 +755,7 @@ def recipe_list(request):
         base_url=list_url,
         filters=url_filters,
     )
+    saved_recipes = favorite_ids(db, get_current_user(request), "recipe")
     items = []
     for recipe in pagination["items"]:
         recipe_categories = [
@@ -669,11 +764,27 @@ def recipe_list(request):
             if category_id in categories
         ]
         names = [item["name"] for item in recipe_categories]
+        prep = recipe.get("prep_time_minutes")
+        cook = recipe.get("cook_time_minutes")
+        total_minutes = None
+        if isinstance(prep, int) or isinstance(cook, int):
+            total_minutes = (prep or 0) + (cook or 0)
         items.append(
             {
                 **recipe,
                 "category_names": ", ".join(names) if names else "—",
+                "primary_category": names[0] if names else "—",
+                "difficulty_label": DIFFICULTY_LABELS.get(
+                    recipe.get("difficulty"), recipe.get("difficulty") or "—"
+                ),
+                "time_label": f"{total_minutes} min" if total_minutes else "—",
+                "servings_label": (
+                    recipe.get("servings") if recipe.get("servings") not in (None, "") else "—"
+                ),
+                "image_url": recipe_image_url(recipe),
                 "active": recipe.get("active", True),
+                "id": str(recipe["_id"]),
+                "is_favorite": str(recipe["_id"]) in saved_recipes,
             }
         )
 
@@ -761,6 +872,8 @@ def recipe_detail(request, name_id):
     ):
         raise Http404("Recipe not found.")
     recipe = _decorate_recipe(recipe, db)
+    recipe["id"] = str(recipe["_id"])
+    recipe["is_favorite"] = is_favorite(db, get_current_user(request), "recipe", recipe["_id"])
     return render(request, "recipes/detail.html", {"recipe": recipe})
 
 
@@ -776,6 +889,7 @@ def recipe_create(request):
     category_options = _recipe_category_options(db)
     errors = []
     form = _empty_form()
+    current_image = empty_image()
 
     if request.method == "POST":
         form, errors, document, name_taken = _process_recipe_post(
@@ -787,13 +901,29 @@ def recipe_create(request):
         if name_taken:
             already_exists(request, "recipe")
         if document is not None:
-            try:
-                db.recipes.insert_one({**document, "active": resolve_active_on_create()})
-            except DuplicateKeyError:
-                already_exists(request, "recipe")
-            else:
-                created(request, "Recipe")
-                return redirect("recipe_list")
+            next_image, image_errors = _apply_recipe_image(
+                request,
+                current=current_image,
+                name_id=document["name_id"],
+            )
+            errors.extend(image_errors)
+            if not image_errors:
+                user = get_current_user(request)
+                try:
+                    db.recipes.insert_one(
+                        {
+                            **document,
+                            "image": next_image or empty_image(),
+                            "active": resolve_active_on_create(),
+                            "user_id": user["_id"] if user else None,
+                        }
+                    )
+                except DuplicateKeyError:
+                    already_exists(request, "recipe")
+                else:
+                    created(request, "Recipe")
+                    return redirect("recipe_list")
+            current_image = next_image
 
     return render(
         request,
@@ -807,6 +937,7 @@ def recipe_create(request):
             product_catalog=product_catalog,
             category_options=category_options,
             back_url=reverse("recipe_list"),
+            image_field=_recipe_image_field(current_image),
         ),
     )
 
@@ -832,6 +963,7 @@ def recipe_edit(request, name_id):
     category_options = _recipe_category_options(db, include_ids=recipe.get("category_ids", []))
     errors = []
     form = _form_from_recipe(recipe)
+    current_image = recipe.get("image")
 
     if request.method == "POST":
         form, errors, document, name_taken = _process_recipe_post(
@@ -844,17 +976,31 @@ def recipe_edit(request, name_id):
         if name_taken:
             already_exists(request, "recipe")
         if document is not None:
-            try:
-                # Active is never edited here; only admin set_active may change it.
-                db.recipes.update_one(
-                    {"_id": recipe["_id"]},
-                    {"$set": {**document, "active": recipe.get("active", True)}},
-                )
-            except DuplicateKeyError:
-                already_exists(request, "recipe")
-            else:
-                updated(request, "Recipe")
-                return redirect("recipe_detail", name_id=document["name_id"])
+            next_image, image_errors = _apply_recipe_image(
+                request,
+                current=current_image,
+                name_id=document["name_id"],
+            )
+            errors.extend(image_errors)
+            if not image_errors:
+                try:
+                    # Active is never edited here; only admin set_active may change it.
+                    db.recipes.update_one(
+                        {"_id": recipe["_id"]},
+                        {
+                            "$set": {
+                                **document,
+                                "image": next_image or empty_image(),
+                                "active": recipe.get("active", True),
+                            }
+                        },
+                    )
+                except DuplicateKeyError:
+                    already_exists(request, "recipe")
+                else:
+                    updated(request, "Recipe")
+                    return redirect("recipe_detail", name_id=document["name_id"])
+            current_image = next_image
 
     return render(
         request,
@@ -871,6 +1017,7 @@ def recipe_edit(request, name_id):
             name_id=recipe["name_id"],
             back_url=reverse("recipe_detail", args=[recipe["name_id"]]),
             back_label="Back to recipe",
+            image_field=_recipe_image_field(current_image),
         ),
     )
 

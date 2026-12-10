@@ -1,0 +1,441 @@
+.product-detail-head {
+    align-items: center;
+}
+
+.product-detail-head a:not(.button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.product-detail-card,
+.product-variants-card {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+}
+
+.product-detail-card {
+    padding: 1.15rem;
+    margin-bottom: 1.15rem;
+}
+
+.product-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr);
+    gap: 1.35rem 1.6rem;
+    align-items: start;
+}
+
+.product-detail-media {
+    display: grid;
+    gap: 0.65rem;
+    justify-items: start;
+}
+
+.product-detail-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.product-detail-change-image {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--muted);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.product-detail-change-image:hover {
+    color: var(--link, var(--bs-primary));
+}
+
+.product-detail-info {
+    min-width: 0;
+    padding-top: 0.15rem;
+}
+
+.product-detail-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.85rem;
+    margin-bottom: 0.45rem;
+}
+
+.product-detail-title-row h1 {
+    margin: 0;
+    font-size: clamp(1.55rem, 2.4vw, 2rem);
+    line-height: 1.15;
+}
+
+.product-detail-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+}
+
+.product-detail-category i {
+    width: 1rem;
+    text-align: center;
+}
+
+.product-detail-description {
+    margin: 0 0 1.05rem;
+    color: var(--text, var(--bs-body-color));
+    line-height: 1.45;
+}
+
+.product-detail-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.95rem 1.25rem;
+    margin: 0;
+    padding-top: 1.05rem;
+    border-top: 1px solid var(--line);
+}
+
+.product-detail-meta div {
+    min-width: 0;
+}
+
+.product-detail-meta dt {
+    margin: 0 0 0.2rem;
+    color: var(--muted);
+    font-size: 0.86rem;
+}
+
+.product-detail-meta dd {
+    margin: 0;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.product-variants-card {
+    padding: 1rem 1.15rem 1.15rem;
+}
+
+.product-variants-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.product-variants-card-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.product-variants-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.product-variant-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.95rem;
+    border-top: 1px solid var(--line);
+}
+
+.product-variant-row:first-child {
+    border-top: 0;
+}
+
+.product-variant-row.is-inactive {
+    opacity: 0.78;
+}
+
+.product-variant-copy {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.product-variant-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    flex: 0 0 auto;
+}
+
+.product-variant-copy-text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.product-variant-name {
+    font-weight: 600;
+}
+
+.product-variant-description {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.product-variant-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: auto;
+    flex: none;
+}
+
+.product-variant-actions .action-btn-image {
+    border: 0;
+    background: transparent;
+}
+
+.product-image-variant-name {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.product-variants-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    padding: 2.1rem 1rem;
+    text-align: center;
+    color: var(--muted);
+}
+
+.product-variants-empty > i {
+    font-size: 1.7rem;
+    margin-bottom: 0.35rem;
+    opacity: 0.75;
+}
+
+.product-variants-empty-title {
+    margin: 0;
+    color: var(--text, var(--bs-body-color));
+    font-weight: 600;
+}
+
+.product-variants-empty-copy {
+    margin: 0;
+    max-width: 26rem;
+    font-size: 0.94rem;
+}
+
+.product-variant-add {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.product-variant-add-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.55rem;
+    align-items: center;
+}
+
+.product-variant-add label {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+}
+
+.product-variant-add input {
+    font: inherit;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface, var(--bs-body-bg));
+    color: var(--text, var(--bs-body-color));
+}
+
+.product-variant-add-row .button {
+    padding: 0.5rem 0.9rem;
+}
+
+@media (max-width: 52rem) {
+    .product-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .product-detail-media {
+        max-width: 28rem;
+    }
+}
+
+@media (max-width: 30rem) {
+    .product-detail-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .product-variant-add-row {
+        grid-template-columns: 1fr;
+    }
+
+    .product-variant-row {
+        flex-wrap: wrap;
+    }
+
+    .product-variant-actions {
+        width: 100%;
+        justify-content: flex-end;
+        margin-left: 0;
+    }
+}
+
+.product-image-modal .modal-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.product-image-modal .modal-body {
+    display: grid;
+    gap: 1rem;
+}
+
+.product-image-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.product-image-current img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.product-image-source {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.product-image-source-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem 1.25rem;
+}
+
+.product-image-source-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+.product-image-dropzone {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 1.6rem 1rem;
+    border: 1.5px dashed var(--line);
+    border-radius: 12px;
+    background: var(--surface, var(--bs-secondary-bg));
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.product-image-dropzone.is-dragging,
+.product-image-dropzone:hover {
+    border-color: var(--bs-primary);
+}
+
+.product-image-dropzone > i {
+    font-size: 1.45rem;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+}
+
+.product-image-dropzone-title {
+    font-weight: 600;
+}
+
+.product-image-dropzone-hint {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.product-image-url-field {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+}
+
+.product-image-url-field input {
+    font: inherit;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface, var(--bs-body-bg));
+    color: var(--text, var(--bs-body-color));
+}
+
+.product-image-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.product-image-modal-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-left: auto;
+}
+
+.product-image-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #dc3545;
+    font: inherit;
+    cursor: pointer;
+}
+
+.product-image-remove:hover {
+    color: #bb2d3b;
+}

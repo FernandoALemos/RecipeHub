@@ -5,8 +5,8 @@
         "description": "Oven-baked salmon with olive oil, lemon, garlic and herbs.",
         "servings": 2,
         "category_name_ids": [
-            "main_courses",
-            "fish_seafood_dishes"
+            "fish_seafood_dishes",
+            "main_courses"
         ],
         "ingredients": [
             {
@@ -61,15 +61,15 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Preheat\n\nPreheat the oven to 200°C. Line a baking tray with parchment."
+                "description": "Preheat\r\n\r\nPreheat the oven to 200°C. Line a baking tray with parchment."
             },
             {
                 "step_number": 2,
-                "description": "Season\n\nPlace the salmon on the tray. Drizzle with olive oil, scatter garlic, season with salt and pepper, and top with lemon and butter if using."
+                "description": "Season\r\n\r\nPlace the salmon on the tray. Drizzle with olive oil, scatter garlic, season with salt and pepper, and top with lemon and butter if using."
             },
             {
                 "step_number": 3,
-                "description": "Bake\n\nBake 12–15 minutes until the salmon flakes easily. Finish with parsley and serve."
+                "description": "Bake\r\n\r\nBake 12–15 minutes until the salmon flakes easily. Finish with parsley and serve."
             }
         ],
         "prep_time_minutes": 10,
@@ -82,7 +82,12 @@
             "weeknight",
             "homemade"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://imgs.search.brave.com/KF4CVyK_DUIWOO0bmLiUJJi_9tQwyOXBMPXq3YWrQ7A/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9oZWFs/dGh5cmVjaXBlc2Js/b2dzLmNvbS93cC1j/b250ZW50L3VwbG9h/ZHMvMjAyMi8wNy9i/YWtlZC1zYWxtb24t/MjItMjAyMi5qcGc"
+        }
     },
     {
         "name": "Banana Oat Pancakes",
@@ -152,15 +157,15 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Blend the batter\n\nMash the bananas and mix with oats, eggs, baking powder, salt, vanilla and a splash of milk until combined. Rest 5 minutes so the oats soften."
+                "description": "Blend the batter\r\n\r\nMash the bananas and mix with oats, eggs, baking powder, salt, vanilla and a splash of milk until combined. Rest 5 minutes so the oats soften."
             },
             {
                 "step_number": 2,
-                "description": "Cook\n\nHeat a lightly greased pan over medium heat. Spoon small pancakes and cook 2–3 minutes per side until golden."
+                "description": "Cook\r\n\r\nHeat a lightly greased pan over medium heat. Spoon small pancakes and cook 2–3 minutes per side until golden."
             },
             {
                 "step_number": 3,
-                "description": "Serve\n\nServe warm with honey or fresh fruit."
+                "description": "Serve\r\n\r\nServe warm with honey or fresh fruit."
             }
         ],
         "prep_time_minutes": 10,
@@ -174,7 +179,12 @@
             "homemade",
             "vegetarian"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://imgs.search.brave.com/FBfr5asRXhXy86eTNZtBDwl0KhaRUVuiQzuarUnc5WM/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/cnVubmluZ3dpdGhz/cG9vbnMuY29tL3dw/LWNvbnRlbnQvdXBs/b2Fkcy8yMDIwLzA1/L0Vhc3ktQmFuYW5h/LU9hdC1QYW5jYWtl/czQtNjgzeDEwMjQu/anBn"
+        }
     },
     {
         "name": "Beef Burger",
@@ -253,7 +263,7 @@
                 "preparation": "sliced"
             },
             {
-                "product_name_id": "cheddar_cheese",
+                "product_name_id": "cheese",
                 "quantity": 80,
                 "unit": "g",
                 "preparation": "optional slices"
@@ -274,15 +284,15 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Make the patties\n\nMix ground beef, onion, garlic, egg, breadcrumbs, salt and pepper. Shape into 4 patties and chill 10 minutes."
+                "description": "Make the patties\r\n\r\nMix ground beef, onion, garlic, egg, breadcrumbs, salt and pepper. Shape into 4 patties and chill 10 minutes."
             },
             {
                 "step_number": 2,
-                "description": "Cook\n\nHeat olive oil in a skillet over medium-high heat. Cook patties 4–5 minutes per side until cooked through. Add cheese in the last minute if using."
+                "description": "Cook\r\n\r\nHeat olive oil in a skillet over medium-high heat. Cook patties 4–5 minutes per side until cooked through. Add cheese in the last minute if using."
             },
             {
                 "step_number": 3,
-                "description": "Assemble\n\nToast the bread lightly. Spread mayonnaise and mustard if using, then add lettuce, tomato and the burger patty. Serve immediately."
+                "description": "Assemble\r\n\r\nToast the bread lightly. Spread mayonnaise and mustard if using, then add lettuce, tomato and the burger patty. Serve immediately."
             }
         ],
         "prep_time_minutes": 20,
@@ -294,7 +304,12 @@
             "weeknight",
             "homemade"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTuNHyZlEUaAFyNZ6DTuRtcex1tdOnyx5XLZliCKW58eg&s=10"
+        }
     },
     {
         "name": "Chicken Alfredo",
@@ -332,7 +347,7 @@
                 "preparation": ""
             },
             {
-                "product_name_id": "parmesan_cheese",
+                "product_name_id": "cheese",
                 "quantity": 80,
                 "unit": "g",
                 "preparation": "freshly grated"
@@ -371,27 +386,27 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Season and cook the chicken\n\nPat the chicken dry, season with salt and black pepper. Heat the olive oil in a skillet over medium-high heat and cook the chicken until golden and cooked through, about 4–5 minutes per side (or until strips are done). Transfer to a plate and slice if needed."
+                "description": "Season and cook the chicken\r\n\r\nPat the chicken dry, season with salt and black pepper. Heat the olive oil in a skillet over medium-high heat and cook the chicken until golden and cooked through, about 4–5 minutes per side (or until strips are done). Transfer to a plate and slice if needed."
             },
             {
                 "step_number": 2,
-                "description": "Cook the pasta\n\nBoil the pasta in salted water until al dente. Reserve about 1 cup of pasta water, then drain."
+                "description": "Cook the pasta\r\n\r\nBoil the pasta in salted water until al dente. Reserve about 1 cup of pasta water, then drain."
             },
             {
                 "step_number": 3,
-                "description": "Start the Alfredo sauce\n\nIn the same skillet, melt the butter over medium-low heat. Add the garlic and cook for 30 seconds without browning."
+                "description": "Start the Alfredo sauce\r\n\r\nIn the same skillet, melt the butter over medium-low heat. Add the garlic and cook for 30 seconds without browning."
             },
             {
                 "step_number": 4,
-                "description": "Add cream and cheese\n\nPour in the cream and simmer 2–3 minutes. Stir in the parmesan until smooth. Loosen with pasta water if the sauce is too thick. Season to taste."
+                "description": "Add cream and cheese\r\n\r\nPour in the cream and simmer 2–3 minutes. Stir in the parmesan until smooth. Loosen with pasta water if the sauce is too thick. Season to taste."
             },
             {
                 "step_number": 5,
-                "description": "Combine\n\nToss the pasta in the sauce, then fold in the chicken. Warm through for 1 minute."
+                "description": "Combine\r\n\r\nToss the pasta in the sauce, then fold in the chicken. Warm through for 1 minute."
             },
             {
                 "step_number": 6,
-                "description": "Serve\n\nPlate immediately, topped with extra parmesan, black pepper and parsley if using."
+                "description": "Serve\r\n\r\nPlate immediately, topped with extra parmesan, black pepper and parsley if using."
             }
         ],
         "prep_time_minutes": 15,
@@ -405,7 +420,12 @@
             "weeknight",
             "homemade"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://cdn.apartmenttherapy.info/image/upload/f_jpg,q_auto:eco,c_fill,g_auto,w_1500,ar_4:3/k%2FPhoto%2FRecipes%2F2023-06-chicken-alfredo-pasta-reshoot%2Fchicken-alfredo-pasta-1-horizontal_e45173-crop"
+        }
     },
     {
         "name": "Chicken Caesar Salad",
@@ -414,8 +434,8 @@
         "servings": 2,
         "category_name_ids": [
             "main_courses",
-            "salads",
-            "poultry_dishes"
+            "poultry_dishes",
+            "salads"
         ],
         "ingredients": [
             {
@@ -431,7 +451,7 @@
                 "preparation": "washed and torn"
             },
             {
-                "product_name_id": "parmesan_cheese",
+                "product_name_id": "cheese",
                 "quantity": 40,
                 "unit": "g",
                 "preparation": "shaved or grated"
@@ -488,19 +508,19 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Cook the chicken\n\nSeason the chicken breast with salt and black pepper. Heat 1 tbsp olive oil in a skillet over medium-high heat and cook until golden and cooked through, about 5–6 minutes per side. Rest a few minutes, then slice."
+                "description": "Cook the chicken\r\n\r\nSeason the chicken breast with salt and black pepper. Heat 1 tbsp olive oil in a skillet over medium-high heat and cook until golden and cooked through, about 5–6 minutes per side. Rest a few minutes, then slice."
             },
             {
                 "step_number": 2,
-                "description": "Make the dressing\n\nIn a bowl, whisk mayonnaise, mustard, lemon juice, garlic and the remaining olive oil. Season with salt and black pepper. Thin with a teaspoon of water if needed."
+                "description": "Make the dressing\r\n\r\nIn a bowl, whisk mayonnaise, mustard, lemon juice, garlic and the remaining olive oil. Season with salt and black pepper. Thin with a teaspoon of water if needed."
             },
             {
                 "step_number": 3,
-                "description": "Toast the crumbs\n\nIn a dry pan over medium heat, toast the breadcrumbs until golden and crisp, 2–3 minutes. Set aside."
+                "description": "Toast the crumbs\r\n\r\nIn a dry pan over medium heat, toast the breadcrumbs until golden and crisp, 2–3 minutes. Set aside."
             },
             {
                 "step_number": 4,
-                "description": "Assemble\n\nToss the lettuce with most of the dressing. Top with sliced chicken, parmesan, toasted breadcrumbs and the remaining dressing. Serve immediately."
+                "description": "Assemble\r\n\r\nToss the lettuce with most of the dressing. Top with sliced chicken, parmesan, toasted breadcrumbs and the remaining dressing. Serve immediately."
             }
         ],
         "prep_time_minutes": 15,
@@ -513,7 +533,12 @@
             "weeknight",
             "homemade"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://www.allrecipes.com/thmb/3uI2DnwjajVSODVUOqgN_9xoesY=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/246106-classic-chicken-caesar-salad-VAT-Beauty-4x3-dffab5dba7654a39be2552388b266b3b.jpg"
+        }
     },
     {
         "name": "Chicken Curry",
@@ -632,31 +657,31 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Prep\n\nCut the chicken into bite-size pieces and season lightly with salt and black pepper. Chop the onion and tomato; mince the garlic and grate the ginger."
+                "description": "Prep\r\n\r\nCut the chicken into bite-size pieces and season lightly with salt and black pepper. Chop the onion and tomato; mince the garlic and grate the ginger."
             },
             {
                 "step_number": 2,
-                "description": "Brown the chicken\n\nHeat the oil in a wide pot over medium-high heat. Brown the chicken in batches until lightly golden, then transfer to a plate."
+                "description": "Brown the chicken\r\n\r\nHeat the oil in a wide pot over medium-high heat. Brown the chicken in batches until lightly golden, then transfer to a plate."
             },
             {
                 "step_number": 3,
-                "description": "Build the base\n\nLower the heat to medium. Soften the onion 6–8 minutes. Add garlic and ginger; cook 1 minute until fragrant."
+                "description": "Build the base\r\n\r\nLower the heat to medium. Soften the onion 6–8 minutes. Add garlic and ginger; cook 1 minute until fragrant."
             },
             {
                 "step_number": 4,
-                "description": "Spice and tomato\n\nStir in curry powder, turmeric, cumin and paprika for 30–60 seconds. Add the tomato and cook until it softens into a thick sauce, about 5 minutes."
+                "description": "Spice and tomato\r\n\r\nStir in curry powder, turmeric, cumin and paprika for 30–60 seconds. Add the tomato and cook until it softens into a thick sauce, about 5 minutes."
             },
             {
                 "step_number": 5,
-                "description": "Simmer\n\nReturn the chicken to the pot. Pour in the coconut milk, bring to a gentle simmer, cover and cook 18–22 minutes until the chicken is tender."
+                "description": "Simmer\r\n\r\nReturn the chicken to the pot. Pour in the coconut milk, bring to a gentle simmer, cover and cook 18–22 minutes until the chicken is tender."
             },
             {
                 "step_number": 6,
-                "description": "Finish\n\nOff the heat, stir in the yogurt and lemon juice. Taste and adjust salt. Scatter cilantro over the top."
+                "description": "Finish\r\n\r\nOff the heat, stir in the yogurt and lemon juice. Taste and adjust salt. Scatter cilantro over the top."
             },
             {
                 "step_number": 7,
-                "description": "Serve\n\nCook the rice separately and serve the curry spooned over or beside it."
+                "description": "Serve\r\n\r\nCook the rice separately and serve the curry spooned over or beside it."
             }
         ],
         "prep_time_minutes": 20,
@@ -670,7 +695,12 @@
             "rice",
             "weeknight"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://cookingmadehealthy.com/wp-content/uploads/2019/01/Indian-Curry-Chicken-2.jpg"
+        }
     },
     {
         "name": "Chickpea Salad",
@@ -678,9 +708,9 @@
         "description": "Fresh salad of chickpeas with vegetables, lemon and olive oil.",
         "servings": 4,
         "category_name_ids": [
+            "main_courses",
             "salads",
-            "side_dishes",
-            "main_courses"
+            "side_dishes"
         ],
         "ingredients": [
             {
@@ -753,15 +783,15 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Combine\n\nIn a bowl, mix chickpeas, tomato, onion, bell pepper and parsley."
+                "description": "Combine\r\n\r\nIn a bowl, mix chickpeas, tomato, onion, bell pepper and parsley."
             },
             {
                 "step_number": 2,
-                "description": "Dress\n\nWhisk lemon juice, olive oil, salt, pepper and cumin. Pour over the salad and toss."
+                "description": "Dress\r\n\r\nWhisk lemon juice, olive oil, salt, pepper and cumin. Pour over the salad and toss."
             },
             {
                 "step_number": 3,
-                "description": "Serve\n\nServe as is or over lettuce. Best after resting 10 minutes."
+                "description": "Serve\r\n\r\nServe as is or over lettuce. Best after resting 10 minutes."
             }
         ],
         "prep_time_minutes": 15,
@@ -774,7 +804,12 @@
             "fresh",
             "no_cook"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://rainbowplantlife.com/wp-content/uploads/2025/05/Chickpea-Salad-cover.jpg"
+        }
     },
     {
         "name": "French Toast",
@@ -832,19 +867,19 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Make the batter\n\nWhisk eggs, milk, sugar, vanilla and a pinch of salt in a shallow dish."
+                "description": "Make the batter\r\n\r\nWhisk eggs, milk, sugar, vanilla and a pinch of salt in a shallow dish."
             },
             {
                 "step_number": 2,
-                "description": "Soak the bread\n\nDip each bread slice in the batter for a few seconds per side until coated but not falling apart."
+                "description": "Soak the bread\r\n\r\nDip each bread slice in the batter for a few seconds per side until coated but not falling apart."
             },
             {
                 "step_number": 3,
-                "description": "Fry\n\nMelt butter in a pan over medium heat. Cook the slices 2–3 minutes per side until golden."
+                "description": "Fry\r\n\r\nMelt butter in a pan over medium heat. Cook the slices 2–3 minutes per side until golden."
             },
             {
                 "step_number": 4,
-                "description": "Serve\n\nServe hot with honey, sugar or fresh fruit."
+                "description": "Serve\r\n\r\nServe hot with honey, sugar or fresh fruit."
             }
         ],
         "prep_time_minutes": 10,
@@ -857,7 +892,12 @@
             "homemade",
             "vegetarian"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://www.lanascooking.com/wp-content/uploads/2009/03/easy-french-toast-1200-feature-2025.jpg"
+        }
     },
     {
         "name": "Lentil Stew",
@@ -945,19 +985,19 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Sauté aromatics\n\nHeat olive oil in a pot. Cook onion and carrot until soft, then add garlic, paprika and cumin for 1 minute."
+                "description": "Sauté aromatics\r\n\r\nHeat olive oil in a pot. Cook onion and carrot until soft, then add garlic, paprika and cumin for 1 minute."
             },
             {
                 "step_number": 2,
-                "description": "Add lentils\n\nStir in lentils and tomato if using. Cover with water by about 3 cm."
+                "description": "Add lentils\r\n\r\nStir in lentils and tomato if using. Cover with water by about 3 cm."
             },
             {
                 "step_number": 3,
-                "description": "Simmer\n\nBring to a boil, then simmer gently 25–35 minutes until lentils are tender. Add water if needed. Season with salt and pepper."
+                "description": "Simmer\r\n\r\nBring to a boil, then simmer gently 25–35 minutes until lentils are tender. Add water if needed. Season with salt and pepper."
             },
             {
                 "step_number": 4,
-                "description": "Serve\n\nAdjust seasoning and finish with parsley. Serve hot."
+                "description": "Serve\r\n\r\nAdjust seasoning and finish with parsley. Serve hot."
             }
         ],
         "prep_time_minutes": 15,
@@ -970,7 +1010,12 @@
             "homemade",
             "comfort_food"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVfpllvE9xTkHh4ZF7EbKO1oUDkY2pvKujh410mSOPUDkTSyaKAbMrrqw&s=10"
+        }
     },
     {
         "name": "Margherita Pizza",
@@ -983,7 +1028,7 @@
         ],
         "ingredients": [
             {
-                "product_name_id": "wheat_flour_000",
+                "product_name_id": "flour",
                 "quantity": 300,
                 "unit": "g",
                 "preparation": ""
@@ -995,7 +1040,7 @@
                 "preparation": "lukewarm"
             },
             {
-                "product_name_id": "fresh_yeast",
+                "product_name_id": "yeast",
                 "quantity": 10,
                 "unit": "g",
                 "preparation": ""
@@ -1019,7 +1064,7 @@
                 "preparation": ""
             },
             {
-                "product_name_id": "muzzarella",
+                "product_name_id": "cheese",
                 "quantity": 200,
                 "unit": "g",
                 "preparation": "torn or sliced"
@@ -1040,35 +1085,35 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Activate the yeast\n\nDissolve the fresh yeast in the lukewarm water and let it rest for 5 minutes until foamy."
+                "description": "Activate the yeast\r\n\r\nDissolve the fresh yeast in the lukewarm water and let it rest for 5 minutes until foamy."
             },
             {
                 "step_number": 2,
-                "description": "Make the dough\n\nAdd the flour, salt and 1 tbsp olive oil. Mix and knead for about 10 minutes until the dough is smooth and elastic."
+                "description": "Make the dough\r\n\r\nAdd the flour, salt and 1 tbsp olive oil. Mix and knead for about 10 minutes until the dough is smooth and elastic."
             },
             {
                 "step_number": 3,
-                "description": "First rise\n\nCover and let the dough rise for about 1 hour, or until doubled in size."
+                "description": "First rise\r\n\r\nCover and let the dough rise for about 1 hour, or until doubled in size."
             },
             {
                 "step_number": 4,
-                "description": "Shape the base\n\nStretch the dough into a round pizza (about 30–32 cm), leaving a slightly thicker edge for the crust. Place on a lightly oiled tray or pizza stone."
+                "description": "Shape the base\r\n\r\nStretch the dough into a round pizza (about 30–32 cm), leaving a slightly thicker edge for the crust. Place on a lightly oiled tray or pizza stone."
             },
             {
                 "step_number": 5,
-                "description": "Add the sauce\n\nSpread the tomato sauce evenly over the dough. If using garlic, stir it into the sauce first."
+                "description": "Add the sauce\r\n\r\nSpread the tomato sauce evenly over the dough. If using garlic, stir it into the sauce first."
             },
             {
                 "step_number": 6,
-                "description": "Add the cheese\n\nDistribute the mozzarella over the sauce, leaving some gaps so the tomato shows through."
+                "description": "Add the cheese\r\n\r\nDistribute the mozzarella over the sauce, leaving some gaps so the tomato shows through."
             },
             {
                 "step_number": 7,
-                "description": "Bake\n\nBake in a preheated oven at 250°C for 10–12 minutes, until the crust is golden and the cheese is melted and lightly browned."
+                "description": "Bake\r\n\r\nBake in a preheated oven at 250°C for 10–12 minutes, until the crust is golden and the cheese is melted and lightly browned."
             },
             {
                 "step_number": 8,
-                "description": "Finish and serve\n\nTop with fresh basil leaves and a drizzle of the remaining olive oil. Slice and serve immediately."
+                "description": "Finish and serve\r\n\r\nTop with fresh basil leaves and a drizzle of the remaining olive oil. Slice and serve immediately."
             }
         ],
         "prep_time_minutes": 90,
@@ -1082,7 +1127,12 @@
             "homemade",
             "margherita"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://ooni.com/cdn/shop/articles/20220211142347-margherita-9920_3bc06a7c-7b12-48e2-afa2-c49eee4cfe27.jpg?v=1789052111"
+        }
     },
     {
         "name": "Meatballs in Tomato Sauce",
@@ -1167,7 +1217,7 @@
                 "preparation": "optional"
             },
             {
-                "product_name_id": "parmesan_cheese",
+                "product_name_id": "cheese",
                 "quantity": 30,
                 "unit": "g",
                 "preparation": "optional, to serve"
@@ -1176,19 +1226,19 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Form the meatballs\n\nMix beef, egg, breadcrumbs, minced onion, garlic, parsley, salt and pepper. Roll into golf-ball sized meatballs."
+                "description": "Form the meatballs\r\n\r\nMix beef, egg, breadcrumbs, minced onion, garlic, parsley, salt and pepper. Roll into golf-ball sized meatballs."
             },
             {
                 "step_number": 2,
-                "description": "Brown\n\nHeat olive oil in a wide pan and brown the meatballs on all sides. Remove to a plate."
+                "description": "Brown\r\n\r\nHeat olive oil in a wide pan and brown the meatballs on all sides. Remove to a plate."
             },
             {
                 "step_number": 3,
-                "description": "Make the sauce\n\nIn the same pan, soften the remaining onion, then add tomato sauce, oregano, salt and pepper. Simmer 5 minutes."
+                "description": "Make the sauce\r\n\r\nIn the same pan, soften the remaining onion, then add tomato sauce, oregano, salt and pepper. Simmer 5 minutes."
             },
             {
                 "step_number": 4,
-                "description": "Simmer together\n\nReturn the meatballs to the sauce. Cover and cook gently 20–25 minutes until cooked through. Finish with basil and parmesan if using."
+                "description": "Simmer together\r\n\r\nReturn the meatballs to the sauce. Cover and cook gently 20–25 minutes until cooked through. Finish with basil and parmesan if using."
             }
         ],
         "prep_time_minutes": 20,
@@ -1200,7 +1250,12 @@
             "homemade",
             "comfort_food"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDg5obZtKTDbUAgRVWp6ev2yaK6_B-FlCWuXgbD6J-O6jxnPK6yQB96-Q&s=10"
+        }
     },
     {
         "name": "Pancakes",
@@ -1213,7 +1268,7 @@
         ],
         "ingredients": [
             {
-                "product_name_id": "wheat_flour_000",
+                "product_name_id": "flour",
                 "quantity": 200,
                 "unit": "g",
                 "preparation": ""
@@ -1264,15 +1319,15 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Make the batter\n\nWhisk flour, sugar, baking powder and salt. In another bowl mix milk, eggs, melted butter and vanilla. Combine wet and dry until just mixed; small lumps are fine."
+                "description": "Make the batter\r\n\r\nWhisk flour, sugar, baking powder and salt. In another bowl mix milk, eggs, melted butter and vanilla. Combine wet and dry until just mixed; small lumps are fine."
             },
             {
                 "step_number": 2,
-                "description": "Cook\n\nHeat a lightly buttered pan over medium heat. Pour batter by the ladle and cook until bubbles form, then flip and cook 1–2 minutes more."
+                "description": "Cook\r\n\r\nHeat a lightly buttered pan over medium heat. Pour batter by the ladle and cook until bubbles form, then flip and cook 1–2 minutes more."
             },
             {
                 "step_number": 3,
-                "description": "Serve\n\nStack and serve warm with honey, fruit or sugar."
+                "description": "Serve\r\n\r\nStack and serve warm with honey, fruit or sugar."
             }
         ],
         "prep_time_minutes": 10,
@@ -1285,7 +1340,12 @@
             "homemade",
             "vegetarian"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0Q7ELp5PSo09M1-wJh3cU-x4U7hHsoA5IANQruCWOhA&s=10"
+        }
     },
     {
         "name": "Pasta Alfredo",
@@ -1316,7 +1376,7 @@
                 "preparation": ""
             },
             {
-                "product_name_id": "parmesan_cheese",
+                "product_name_id": "cheese",
                 "quantity": 80,
                 "unit": "g",
                 "preparation": "freshly grated"
@@ -1343,23 +1403,23 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Cook the pasta\n\nBring a large pot of salted water to a boil. Cook the pasta until al dente. Reserve about 1 cup of pasta water, then drain."
+                "description": "Cook the pasta\r\n\r\nBring a large pot of salted water to a boil. Cook the pasta until al dente. Reserve about 1 cup of pasta water, then drain."
             },
             {
                 "step_number": 2,
-                "description": "Start the sauce\n\nIn a wide pan over medium-low heat, melt the butter. Add the garlic if using and cook for 30 seconds without browning."
+                "description": "Start the sauce\r\n\r\nIn a wide pan over medium-low heat, melt the butter. Add the garlic if using and cook for 30 seconds without browning."
             },
             {
                 "step_number": 3,
-                "description": "Add the cream\n\nPour in the cream and simmer gently for 2–3 minutes until slightly thickened. Season with salt and black pepper."
+                "description": "Add the cream\r\n\r\nPour in the cream and simmer gently for 2–3 minutes until slightly thickened. Season with salt and black pepper."
             },
             {
                 "step_number": 4,
-                "description": "Melt the cheese\n\nLower the heat and stir in the grated parmesan until the sauce is smooth. Loosen with a splash of pasta water if it gets too thick."
+                "description": "Melt the cheese\r\n\r\nLower the heat and stir in the grated parmesan until the sauce is smooth. Loosen with a splash of pasta water if it gets too thick."
             },
             {
                 "step_number": 5,
-                "description": "Toss and serve\n\nAdd the drained pasta to the pan and toss until every strand is coated. Adjust seasoning and serve immediately with extra parmesan if desired."
+                "description": "Toss and serve\r\n\r\nAdd the drained pasta to the pan and toss until every strand is coated. Adjust seasoning and serve immediately with extra parmesan if desired."
             }
         ],
         "prep_time_minutes": 10,
@@ -1373,7 +1433,12 @@
             "weeknight",
             "homemade"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://images.aws.nestle.recipes/resized/cc72869fabfc2bdfa036fd1fe0e2bad8_creamy_alfredo_pasta_long_left_1200_628.jpg"
+        }
     },
     {
         "name": "Pizza Muzzarella",
@@ -1386,7 +1451,7 @@
         ],
         "ingredients": [
             {
-                "product_name_id": "wheat_flour_000",
+                "product_name_id": "flour",
                 "quantity": 300,
                 "unit": "g",
                 "preparation": ""
@@ -1398,7 +1463,7 @@
                 "preparation": ""
             },
             {
-                "product_name_id": "fresh_yeast",
+                "product_name_id": "yeast",
                 "quantity": 10,
                 "unit": "g",
                 "preparation": ""
@@ -1422,7 +1487,7 @@
                 "preparation": ""
             },
             {
-                "product_name_id": "muzzarella",
+                "product_name_id": "cheese",
                 "quantity": 250,
                 "unit": "g",
                 "preparation": ""
@@ -1480,7 +1545,12 @@
             "cheese",
             "homemade"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQl9R1jBvQmqbPxsNfLYJFGuBhF3zM3xLlpOEiMCXFA1g&s=10"
+        }
     },
     {
         "name": "Spaghetti Bolognese",
@@ -1489,12 +1559,12 @@
         "servings": 4,
         "category_name_ids": [
             "main_courses",
-            "pasta",
-            "meat_dishes"
+            "meat_dishes",
+            "pasta"
         ],
         "ingredients": [
             {
-                "product_name_id": "spaghetti",
+                "product_name_id": "ribeye",
                 "quantity": 400,
                 "unit": "g",
                 "preparation": ""
@@ -1566,7 +1636,7 @@
                 "preparation": "optional, fresh"
             },
             {
-                "product_name_id": "parmesan_cheese",
+                "product_name_id": "cheese",
                 "quantity": 40,
                 "unit": "g",
                 "preparation": "grated, to serve"
@@ -1575,31 +1645,31 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Prepare the soffritto\n\nHeat the olive oil in a wide pan over medium heat. Add the onion and carrot and cook for 5–7 minutes until soft. Stir in the garlic for 1 minute."
+                "description": "Prepare the soffritto\r\n\r\nHeat the olive oil in a wide pan over medium heat. Add the onion and carrot and cook for 5–7 minutes until soft. Stir in the garlic for 1 minute."
             },
             {
                 "step_number": 2,
-                "description": "Brown the meat\n\nAdd the ground beef, break it up with a spoon, and cook until no longer pink and lightly browned."
+                "description": "Brown the meat\r\n\r\nAdd the ground beef, break it up with a spoon, and cook until no longer pink and lightly browned."
             },
             {
                 "step_number": 3,
-                "description": "Build the sauce\n\nStir in the tomato sauce and diced tomato if using. Season with salt, black pepper and oregano. Bring to a gentle simmer."
+                "description": "Build the sauce\r\n\r\nStir in the tomato sauce and diced tomato if using. Season with salt, black pepper and oregano. Bring to a gentle simmer."
             },
             {
                 "step_number": 4,
-                "description": "Simmer\n\nLower the heat and cook uncovered for 25–35 minutes, stirring occasionally, until the sauce thickens and the flavors concentrate."
+                "description": "Simmer\r\n\r\nLower the heat and cook uncovered for 25–35 minutes, stirring occasionally, until the sauce thickens and the flavors concentrate."
             },
             {
                 "step_number": 5,
-                "description": "Cook the spaghetti\n\nMeanwhile, boil the spaghetti in salted water according to package directions until al dente. Reserve a small cup of pasta water, then drain."
+                "description": "Cook the spaghetti\r\n\r\nMeanwhile, boil the spaghetti in salted water according to package directions until al dente. Reserve a small cup of pasta water, then drain."
             },
             {
                 "step_number": 6,
-                "description": "Combine\n\nToss the spaghetti with the bolognese sauce, loosening with a splash of pasta water if needed. Tear in basil if using."
+                "description": "Combine\r\n\r\nToss the spaghetti with the bolognese sauce, loosening with a splash of pasta water if needed. Tear in basil if using."
             },
             {
                 "step_number": 7,
-                "description": "Serve\n\nPlate and finish with grated parmesan cheese. Serve immediately."
+                "description": "Serve\r\n\r\nPlate and finish with grated parmesan cheese. Serve immediately."
             }
         ],
         "prep_time_minutes": 20,
@@ -1612,7 +1682,12 @@
             "homemade",
             "weeknight"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSop4WRuUWOn4HvPXwxxSiZ8Udsz0M11F5LIPFtOqTUPg&s=10"
+        }
     },
     {
         "name": "Spanish Omelette",
@@ -1664,19 +1739,19 @@
         "steps": [
             {
                 "step_number": 1,
-                "description": "Cook the potatoes\n\nHeat the olive oil in a non-stick pan over medium heat. Add the potato and onion with a pinch of salt. Cook gently, stirring often, until the potatoes are tender but not browned, about 15–20 minutes."
+                "description": "Cook the potatoes\r\n\r\nHeat the olive oil in a non-stick pan over medium heat. Add the potato and onion with a pinch of salt. Cook gently, stirring often, until the potatoes are tender but not browned, about 15–20 minutes."
             },
             {
                 "step_number": 2,
-                "description": "Beat the eggs\n\nIn a large bowl, beat the eggs with salt and black pepper. Drain the potatoes and onion (reserve a little oil) and fold them into the eggs. Rest 5 minutes."
+                "description": "Beat the eggs\r\n\r\nIn a large bowl, beat the eggs with salt and black pepper. Drain the potatoes and onion (reserve a little oil) and fold them into the eggs. Rest 5 minutes."
             },
             {
                 "step_number": 3,
-                "description": "Set the omelette\n\nReturn a thin layer of oil to the pan over medium heat. Pour in the mixture and cook until the edges set, about 4–5 minutes."
+                "description": "Set the omelette\r\n\r\nReturn a thin layer of oil to the pan over medium heat. Pour in the mixture and cook until the edges set, about 4–5 minutes."
             },
             {
                 "step_number": 4,
-                "description": "Flip and finish\n\nFlip with a plate and cook the other side 3–4 minutes until just set in the center. Rest briefly, slice and serve warm or at room temperature."
+                "description": "Flip and finish\r\n\r\nFlip with a plate and cook the other side 3–4 minutes until just set in the center. Rest briefly, slice and serve warm or at room temperature."
             }
         ],
         "prep_time_minutes": 15,
@@ -1689,6 +1764,11 @@
             "homemade",
             "vegetarian"
         ],
-        "active": true
+        "active": true,
+        "image": {
+            "source": "url",
+            "path": null,
+            "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrGIRGKNLEDIC6ZqG1ODIOG4IP8TDxZcQ5Vs99GCaDog&s=10"
+        }
     }
 ]

@@ -1,47 +1,143 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ heading }} — RecipeHub{% endblock %}
 
+{% block main_class %}auth-register{% endblock %}
+
 {% block content %}
-<div class="page-head">
-    <h1>{{ heading }}</h1>
-    <a href="{% url 'login' %}">Already have an account? Login</a>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card auth-card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-lg-5 d-none d-lg-flex bg-body-tertiary p-4 flex-column justify-content-center">
+                        <img
+                            src="{% static 'users/register-kitchen.jpg' %}"
+                            alt=""
+                            class="register-visual-photo rounded-4 mb-4"
+                        >
+                        <h2 class="h5 mb-2">RecipeHub</h2>
+                        <h3 class="h4">Your cooking journey starts here.</h3>
+                        <p class="text-body-secondary mb-0">
+                            Discover recipes, plan your meals and simplify your shopping.
+                        </p>
+                    </div>
+
+                    <div class="col-12 col-lg-7 p-4 p-md-5">
+                        <h2 class="fw-bold mb-2" id="register-heading">Create your account</h2>
+                        <p class="text-body-secondary mb-4">Join RecipeHub and make cooking easier.</p>
+
+                        {% if errors %}
+                            <ul class="errors">
+                                {% for error in errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        <form method="post" class="form register-form" id="register-form">
+                            {% csrf_token %}
+                            <label class="field">
+                                <span class="field-label">Username</span>
+                                <span class="field-control">
+                                    <i class="fa-solid fa-user field-icon" aria-hidden="true"></i>
+                                    <input type="text" name="username" value="{{ form.username }}" autocomplete="username" required>
+                                </span>
+                            </label>
+                            <label class="field">
+                                <span class="field-label">Email</span>
+                                <span class="field-control">
+                                    <i class="fa-solid fa-envelope field-icon" aria-hidden="true"></i>
+                                    <input type="email" name="email" value="{{ form.email }}" autocomplete="email" required>
+                                </span>
+                            </label>
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="first_name" class="form-label">First name</label>
+                                    <input
+                                        type="text"
+                                        name="first_name"
+                                        id="first_name"
+                                        class="form-control"
+                                        value="{{ form.first_name }}"
+                                        autocomplete="given-name"
+                                    >
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="last_name" class="form-label">Last name</label>
+                                    <input
+                                        type="text"
+                                        name="last_name"
+                                        id="last_name"
+                                        class="form-control"
+                                        value="{{ form.last_name }}"
+                                        autocomplete="family-name"
+                                    >
+                                </div>
+                            </div>
+                            <label class="field">
+                                <span class="field-label">Password</span>
+                                <span class="field-control">
+                                    <i class="fa-solid fa-lock field-icon" aria-hidden="true"></i>
+                                    <input type="password" name="password" id="register-password" autocomplete="new-password" required>
+                                    <button type="button" class="field-reveal" data-reveal="register-password" aria-label="Show password" aria-pressed="false">
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                    </button>
+                                </span>
+                            </label>
+                            <label class="field">
+                                <span class="field-label">Confirm password</span>
+                                <span class="field-control">
+                                    <i class="fa-solid fa-lock field-icon" aria-hidden="true"></i>
+                                    <input type="password" name="confirm_password" id="register-confirm" autocomplete="new-password" required>
+                                    <button type="button" class="field-reveal" data-reveal="register-confirm" aria-label="Show password" aria-pressed="false">
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                    </button>
+                                </span>
+                            </label>
+                            <div id="password-requirements" class="small text-body-secondary mt-2" aria-live="polite">
+                                <div id="rule-length" class="mb-1">
+                                    <i class="fa-regular fa-circle me-2" aria-hidden="true"></i>
+                                    At least 8 characters
+                                </div>
+                                <div id="rule-uppercase" class="mb-1">
+                                    <i class="fa-regular fa-circle me-2" aria-hidden="true"></i>
+                                    At least one uppercase letter
+                                </div>
+                                <div id="rule-numbers" class="mb-1">
+                                    <i class="fa-regular fa-circle me-2" aria-hidden="true"></i>
+                                    At least two numbers
+                                </div>
+                                <div id="rule-special" class="mb-1">
+                                    <i class="fa-regular fa-circle me-2" aria-hidden="true"></i>
+                                    At least one special character
+                                </div>
+                                <div id="rule-match">
+                                    <i class="fa-regular fa-circle me-2" aria-hidden="true"></i>
+                                    Passwords match
+                                </div>
+                                <p id="password-requirement-count" class="mb-0 mt-2">0 of 5 requirements met</p>
+                            </div>
+                            <button type="submit">Create account</button>
+                        </form>
+
+                        <div class="border-top mt-4 pt-4 text-center">
+                            <p class="text-body-secondary mb-3">Already have an account?</p>
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary w-100">
+                                <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>
+                                Sign In
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+{% endblock %}
 
-{% if errors %}
-    <ul class="errors">
-        {% for error in errors %}
-            <li>{{ error }}</li>
-        {% endfor %}
-    </ul>
-{% endif %}
-
-<form method="post" class="form auth-form">
-    {% csrf_token %}
-    <label>
-        Username
-        <input type="text" name="username" value="{{ form.username }}" autocomplete="username" required>
-    </label>
-    <label>
-        Email
-        <input type="email" name="email" value="{{ form.email }}" autocomplete="email" required>
-    </label>
-    <label>
-        First name
-        <input type="text" name="first_name" value="{{ form.first_name }}" autocomplete="given-name">
-    </label>
-    <label>
-        Last name
-        <input type="text" name="last_name" value="{{ form.last_name }}" autocomplete="family-name">
-    </label>
-    <label>
-        Password
-        <input type="password" name="password" autocomplete="new-password" required>
-    </label>
-    <label>
-        Confirm password
-        <input type="password" name="confirm_password" autocomplete="new-password" required>
-    </label>
-    <button type="submit">Create account</button>
-</form>
+{% block scripts %}
+<script src="{% static 'users/auth.js' %}?v=1"></script>
+<script src="{% static 'users/register.js' %}?v=3"></script>
 {% endblock %}

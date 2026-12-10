@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Shopping Lists — RecipeHub{% endblock %}
+
+{% block main_class %}shopping-lists-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/shopping-lists.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="page-head shopping-lists-head">
+    <div>
+        <h1>Shopping Lists</h1>
+        <p class="shopping-lists-lede">Organize your groceries and simplify your shopping.</p>
+    </div>
+    {% if show_login_prompt %}
+        <button
+            type="button"
+            class="button"
+            data-bs-toggle="modal"
+            data-bs-target="#loginRequiredModal"
+            aria-haspopup="dialog"
+        >
+            <i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Create Shopping List
+        </button>
+    {% else %}
+        <a class="button" href="{% url 'shopping_list_create' %}">
+            <i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Create Shopping List
+        </a>
+    {% endif %}
+</div>
+
+<section class="shopping-lists-hero" aria-label="Shopping overview">
+    <img
+        class="shopping-lists-hero-image"
+        src="{% static 'images/home/shopping_lists.webp' %}"
+        alt="Fresh groceries arranged for a shopping trip"
+    >
+    <div class="shopping-lists-hero-copy">
+        <h2>Shop smarter, waste less.</h2>
+        <p>Create shopping lists from your meal plans or add your own ingredients.</p>
+    </div>
+</section>
+
+{% if show_login_prompt %}
+    <p class="lede">A sample shopping list. Nothing here is private. Saving a list asks you to sign in.</p>
+{% else %}
+    <section class="shopping-lists-stats" aria-label="Shopping list summary">
+        <article class="shopping-lists-stat">
+            <span class="shopping-lists-stat-icon is-total" aria-hidden="true">
+                <i class="fa-solid fa-cart-shopping"></i>
+            </span>
+            <strong>{{ list_stats.total }}</strong>
+            <span>Total lists</span>
+        </article>
+        <article class="shopping-lists-stat">
+            <span class="shopping-lists-stat-icon is-active" aria-hidden="true">
+                <i class="fa-regular fa-clipboard"></i>
+            </span>
+            <strong>{{ list_stats.active }}</strong>
+            <span>Active lists</span>
+        </article>
+        <article class="shopping-lists-stat">
+            <span class="shopping-lists-stat-icon is-done" aria-hidden="true">
+                <i class="fa-regular fa-circle-check"></i>
+            </span>
+            <strong>{{ list_stats.completed }}</strong>
+            <span>Completed lists</span>
+        </article>
+    </section>
+
+    <section class="shopping-lists-board" aria-label="Your Shopping Lists">
+        <div class="shopping-lists-board-head">
+            <h2>Your Shopping Lists</h2>
+            <nav class="shopping-lists-filters" aria-label="Filter shopping lists">
+                <a
+                    href="{% url 'shopping_list_list' %}"
+                    class="shopping-lists-filter{% if status_filter == 'all' %} is-selected{% endif %}"
+                    {% if status_filter == 'all' %}aria-current="page"{% endif %}
+                >All lists</a>
+                <a
+                    href="{% url 'shopping_list_list' %}?status=active"
+                    class="shopping-lists-filter{% if status_filter == 'active' %} is-selected{% endif %}"
+                    {% if status_filter == 'active' %}aria-current="page"{% endif %}
+                >Active</a>
+                <a
+                    href="{% url 'shopping_list_list' %}?status=completed"
+                    class="shopping-lists-filter{% if status_filter == 'completed' %} is-selected{% endif %}"
+                    {% if status_filter == 'completed' %}aria-current="page"{% endif %}
+                >Completed</a>
+            </nav>
+        </div>
+
+        {% if lists %}
+            <ul class="shop-list">
+                {% for shopping_list in lists %}
+                    <li class="shop-card">
+                        <div class="shop-card-top">
+                            <div class="shop-card-identity">
+                                <span class="shop-card-icon" aria-hidden="true">
+                                    <i class="fa-solid fa-basket-shopping"></i>
+                                </span>
+                                <div>
+                                    <h3>
+                                        <a href="{% url 'shopping_list_detail' shopping_list.id %}">{{ shopping_list.name }}</a>
+                                    </h3>
+                                    <p class="meta">{% if shopping_list.date_label %}{{ shopping_list.date_label }}{% else %}{{ shopping_list.source_label }}{% endif %}</p>
+                                    <p class="meta shop-card-source">{{ shopping_list.source_label }}</p>
+                                </div>
+                            </div>
+                            <div class="actions shop-card-actions">
+                                <a
+                                    class="action-btn action-btn-view"
+                                    href="{% url 'shopping_list_detail' shopping_list.id %}"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    data-bs-title="View"
+                                    aria-label="View {{ shopping_list.name }}"
+                                ><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
+                                <a
+                                    class="action-btn action-btn-edit"
+                                    href="{% url 'shopping_list_add_item' shopping_list.id %}"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    data-bs-title="Add item"
+                                    aria-label="Add item to {{ shopping_list.name }}"
+                                ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                        <div class="shop-card-progress">
+                            <span class="meta">{{ shopping_list.progress_text }}</span>
+                            {% if shopping_list.total %}
+                                <span class="shop-card-percent">{{ shopping_list.percent }}%</span>
+                            {% endif %}
+                        </div>
+                        <div class="shop-progress-track" aria-hidden="true">
+                            <span class="shop-progress-fill{% if shopping_list.progress_kind == 'done' %} is-complete{% endif %}" style="width: {{ shopping_list.percent }}%;"></span>
+                        </div>
+                        <span class="badge badge-shop-{{ shopping_list.progress_kind }}">{{ shopping_list.progress_label }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% elif has_any_lists %}
+            <div class="meal-own">
+                <p class="meta">No shopping lists match this filter.</p>
+            </div>
+        {% else %}
+            <div class="meal-own">
+                <p class="meta">You don't have any shopping lists yet.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}
+
+{% if show_sample %}
+<section class="shop-demo" aria-label="Sample shopping lists">
+    <div class="meal-demo-head">
+        <h2>Sample lists</h2>
+        <span class="badge badge-example">Example</span>
+    </div>
+    <p class="meta shop-demo-intro">
+        {% if show_login_prompt %}
+            Illustrative data only — not linked to a real meal plan.
+        {% else %}
+            These examples are not your account lists. Use Create → Generate from Meal Plan to pull ingredients from every day of a plan.
+        {% endif %}
+    </p>
+    <ul class="shop-list">
+        {% for card in demo_cards %}
+            <li class="shop-card shop-card-demo">
+                <div class="shop-card-top">
+                    <div class="shop-card-identity">
+                        <span class="shop-card-icon" aria-hidden="true">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </span>
+                        <div>
+                            <h3>{{ card.name }}</h3>
+                            <p class="meta">{{ card.date_label }}</p>
+                            <p class="meta shop-card-source">{{ card.source_label }}</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-shop-{{ card.progress_kind }}">{{ card.progress_label }}</span>
+                </div>
+                <div class="shop-card-progress">
+                    <span class="meta">{{ card.purchased }} of {{ card.total }} items purchased</span>
+                    {% if card.total %}
+                        <span class="shop-card-percent">{{ card.percent }}%</span>
+                    {% endif %}
+                </div>
+                <div class="shop-progress-track" aria-hidden="true">
+                    <span class="shop-progress-fill" style="width: {{ card.percent }}%;"></span>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <article class="shop-checklist shop-checklist-demo" data-shopping-demo aria-label="Sample checklist">
+        <div class="shop-checklist-head">
+            <div>
+                <h3>{{ demo_checklist.name }}</h3>
+                <p class="meta">Shopping checklist</p>
+            </div>
+            <span class="badge badge-count" data-demo-count>0/0</span>
+        </div>
+        <div class="shop-progress-track shop-progress-track-lg" aria-hidden="true">
+            <span class="shop-progress-fill is-complete" data-demo-bar style="width: 0%;"></span>
+        </div>
+        {% for group in demo_checklist.groups %}
+            <section class="shop-group">
+                <h4>{{ group.name }}</h4>
+                <ul class="shop-check-items">
+                    {% for item in group.items %}
+                        <li class="shop-check-row{% if item.purchased %} is-purchased{% endif %}" data-demo-row>
+                            <label class="shop-check-label">
+                                <input
+                                    type="checkbox"
+                                    data-demo-item
+                                    data-demo-default="{% if item.purchased %}1{% else %}0{% endif %}"
+                                    {% if item.purchased %}checked{% endif %}
+                                >
+                                {% if item.image_url %}
+                                    <img class="shop-item-thumb" src="{{ item.image_url }}" alt="">
+                                {% endif %}
+                                <span class="shop-check-name">{{ item.name }}</span>
+                                <span class="shop-check-amount">{{ item.amount }}</span>
+                            </label>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% empty %}
+            <ul class="shop-check-items">
+                {% for item in demo_checklist.items %}
+                    <li class="shop-check-row{% if item.purchased %} is-purchased{% endif %}" data-demo-row>
+                        <label class="shop-check-label">
+                            <input
+                                type="checkbox"
+                                data-demo-item
+                                data-demo-default="{% if item.purchased %}1{% else %}0{% endif %}"
+                                {% if item.purchased %}checked{% endif %}
+                            >
+                            <span class="shop-check-name">{{ item.name }}</span>
+                            <span class="shop-check-amount">{{ item.amount }}</span>
+                        </label>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endfor %}
+        <div class="shop-checklist-foot">
+            <span class="meta" data-demo-percent>0% completed</span>
+            <button type="button" class="button button-ghost" data-demo-reset>Reset example</button>
+        </div>
+        <p class="meta shop-demo-note">You can check and uncheck products. This demo is not saved to your account.</p>
+    </article>
+</section>
+{% endif %}
+
+{% if show_login_prompt %}
+    {% include "components/login_required_modal.html" with modal_title="Sign in to continue" modal_body="Shopping lists are saved to your account. Sign in or create an account to start your own list." %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if show_sample %}
+<script src="{% static 'shopping_lists/demo_checklist.js' %}?v=2"></script>
+{% endif %}
+{% endblock %}

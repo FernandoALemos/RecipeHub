@@ -50,6 +50,7 @@ DAY_NAMES = (
     "Saturday",
     "Sunday",
 )
+DAY_SHORT = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 def utc_now():
@@ -124,6 +125,36 @@ def servings_label(servings) -> str:
     return f"{count} servings"
 
 
+MEAL_TYPE_ORDER = {code: index for index, code in enumerate(MEAL_TYPES)}
+MEAL_TYPE_ICONS = {
+    "breakfast": "fa-mug-saucer",
+    "lunch": "fa-sun",
+    "snack": "fa-cookie-bite",
+    "dinner": "fa-moon",
+}
+
+
+def _recipe_board_info(recipe_id, recipes: dict) -> dict:
+    info = recipes.get(recipe_id)
+    if isinstance(info, dict):
+        return {
+            "recipe_name": info.get("name") or "Recipe unavailable",
+            "recipe_name_id": info.get("name_id") or "",
+            "image_url": info.get("image_url") or "",
+        }
+    if isinstance(info, str) and info:
+        return {
+            "recipe_name": info,
+            "recipe_name_id": "",
+            "image_url": "",
+        }
+    return {
+        "recipe_name": "Recipe unavailable",
+        "recipe_name_id": "",
+        "image_url": "",
+    }
+
+
 def week_board(plan: dict, recipe_names: dict | None = None) -> list[dict]:
     """Monday-to-Sunday rows. Days without recipes stay empty."""
     names = recipe_names or {}
@@ -143,17 +174,27 @@ def week_board(plan: dict, recipe_names: dict | None = None) -> list[dict]:
         for index, meal in enumerate(meals_by_date.get(current, [])):
             recipe_id = meal.get("recipe_id")
             meal_type = meal.get("meal_type") or ""
+            recipe_info = _recipe_board_info(recipe_id, names)
             meals.append(
                 {
                     "index": index,
                     "meal_type": meal_type,
                     "meal_label": MEAL_LABELS.get(meal_type, meal_type.replace("_", " ").title()),
+                    "meal_icon": MEAL_TYPE_ICONS.get(meal_type, "fa-utensils"),
                     "servings": meal.get("servings"),
                     "servings_label": servings_label(meal.get("servings")),
                     "recipe_id": str(recipe_id) if recipe_id is not None else "",
-                    "recipe_name": names.get(recipe_id, "Recipe unavailable"),
+                    "recipe_name": recipe_info["recipe_name"],
+                    "recipe_name_id": recipe_info["recipe_name_id"],
+                    "image_url": recipe_info["image_url"],
                 }
             )
+        meals.sort(
+            key=lambda item: (
+                MEAL_TYPE_ORDER.get(item["meal_type"], len(MEAL_TYPE_ORDER)),
+                item["index"],
+            )
+        )
         board.append(
             {
                 "name": name,
@@ -244,6 +285,22 @@ def build_meal_plan_document(*, user_id, name: str, start: date, now=None) -> di
     }
 
 
+def week_day_preview(plan: dict) -> list[dict]:
+    """Seven-day summary: which days already have meals assigned."""
+    preview = []
+    for index, day in enumerate(week_board(plan)):
+        meals = day.get("meals") or []
+        preview.append(
+            {
+                "short": DAY_SHORT[index] if index < len(DAY_SHORT) else day.get("name", ""),
+                "name": day.get("name") or "",
+                "has_meals": bool(meals),
+                "meal_count": len(meals),
+            }
+        )
+    return preview
+
+
 def present_meal_plan(plan: dict) -> dict:
     start = date_from_stored(plan.get("start_date"))
     status = plan.get("status") or ACTIVE
@@ -258,4 +315,6 @@ def present_meal_plan(plan: dict) -> dict:
         "period_label": format_week_period(start, spaced=True) if start else "",
         "meal_count": meal_count,
         "meal_label": meal_label,
+        "week_days": week_day_preview(plan),
+        "day_count": 7,
     }

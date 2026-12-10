@@ -1,34 +1,110 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ heading }} — RecipeHub{% endblock %}
 
+{% block main_class %}auth-register{% endblock %}
+
 {% block content %}
-<div class="page-head">
-    <h1>{{ heading }}</h1>
-    <a href="{% url 'register' %}">Create an account</a>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card auth-card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-12 col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center">
+                        <h2 class="fs-3 fw-bold mb-2" id="login-heading">Welcome back!</h2>
+                        <p class="text-body-secondary mb-4">Sign in to continue your cooking journey.</p>
+
+                        {% if errors %}
+                            <ul class="errors">
+                                {% for error in errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        <form method="post" class="form" id="login-form">
+                            {% csrf_token %}
+                            {% if next_url %}
+                                <input type="hidden" name="next" value="{{ next_url }}">
+                            {% endif %}
+                            <label class="field">
+                                <span class="field-label">Username or email</span>
+                                <span class="field-control">
+                                    <i class="fa-solid fa-user field-icon" aria-hidden="true"></i>
+                                    <input
+                                        type="text"
+                                        name="identifier"
+                                        value="{{ form.identifier }}"
+                                        autocomplete="username"
+                                        placeholder="Enter your username or email"
+                                        required
+                                    >
+                                </span>
+                            </label>
+                            <label class="field">
+                                <span class="field-label">Password</span>
+                                <span class="field-control">
+                                    <i class="fa-solid fa-lock field-icon" aria-hidden="true"></i>
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        id="login-password"
+                                        autocomplete="current-password"
+                                        placeholder="Enter your password"
+                                        required
+                                    >
+                                    <button type="button" class="field-reveal" data-reveal="login-password" aria-label="Show password" aria-pressed="false">
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                    </button>
+                                </span>
+                            </label>
+                            <div class="login-options">
+                                <label class="login-remember">
+                                    <input type="checkbox" name="remember" value="1">
+                                    Remember me
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>
+                                Sign In
+                            </button>
+                        </form>
+
+                        <div class="border-top mt-4 pt-4 text-center">
+                            <p class="text-body-secondary mb-3">Don't have an account yet?</p>
+                            <a href="{% url 'register' %}" class="btn btn-outline-primary w-100">
+                                <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>
+                                Create an account
+                            </a>
+                            <p class="mb-0 mt-3">
+                                <a href="{% url 'home' %}" class="text-body-secondary text-decoration-none">
+                                    <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>
+                                    Back to home
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5 d-none d-lg-flex bg-body-tertiary p-4 flex-column justify-content-center">
+                        <img
+                            src="{% static 'images/auth/login.webp' %}?v=2"
+                            class="img-fluid rounded-4 mb-3"
+                            alt="Fresh ingredients on a wooden kitchen table"
+                        >
+                        <h5>RecipeHub</h5>
+                        <h4>Good food starts here.</h4>
+                        <p class="text-body-secondary mb-0">
+                            Your favorite recipes, weekly meal plans and shopping lists. All in one place.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+{% endblock %}
 
-{% if errors %}
-    <ul class="errors">
-        {% for error in errors %}
-            <li>{{ error }}</li>
-        {% endfor %}
-    </ul>
-{% endif %}
-
-<form method="post" class="form auth-form">
-    {% csrf_token %}
-    <label>
-        Username or email
-        <input type="text" name="identifier" value="{{ form.identifier }}" autocomplete="username" required>
-    </label>
-    <label>
-        Password
-        <input type="password" name="password" autocomplete="current-password" required>
-    </label>
-    {% if next_url %}
-        <input type="hidden" name="next" value="{{ next_url }}">
-    {% endif %}
-    <button type="submit">Login</button>
-</form>
+{% block scripts %}
+<script src="{% static 'users/auth.js' %}?v=1"></script>
 {% endblock %}

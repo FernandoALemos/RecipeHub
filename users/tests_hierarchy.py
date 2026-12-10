@@ -9,6 +9,8 @@ from users.documents import build_user_document
 from users.permissions import (
     can_change_user_role,
     can_edit_user,
+    can_manage_product_images,
+    can_manage_recipe_images,
     can_suspend_user,
     resolve_create_role,
     resolve_edit_role,
@@ -116,6 +118,15 @@ class RoleHierarchyTests(TestCase):
             resolve_edit_role(users["sa"], users["user"], "super_admin", "user")
         )
 
+        # Product images: staff only. Recipe images: any logged-in catalog editor.
+        self.assertFalse(can_manage_product_images(users["user"]))
+        self.assertTrue(can_manage_product_images(users["admin"]))
+        self.assertTrue(can_manage_product_images(users["sa"]))
+        self.assertTrue(can_manage_recipe_images(users["user"]))
+        self.assertTrue(can_manage_recipe_images(users["admin"]))
+        self.assertTrue(can_manage_recipe_images(users["sa"]))
+        self.assertFalse(can_manage_recipe_images(None))
+
     def test_user_cannot_access_users_list(self):
         self._login("zz_hier_user")
         response = self.client.get("/users/", follow=True)
@@ -151,8 +162,8 @@ class RoleHierarchyTests(TestCase):
                 "email": "zz_hier_created@example.com",
                 "first_name": "New",
                 "last_name": "User",
-                "password": self.password,
-                "confirm_password": self.password,
+                "password": "ComplexPassphrase99!",
+                "confirm_password": "ComplexPassphrase99!",
                 "role": "admin",
             },
             follow=True,
@@ -170,8 +181,8 @@ class RoleHierarchyTests(TestCase):
                 "email": "zz_hier_new_admin@example.com",
                 "first_name": "New",
                 "last_name": "Admin",
-                "password": self.password,
-                "confirm_password": self.password,
+                "password": "ComplexPassphrase99!",
+                "confirm_password": "ComplexPassphrase99!",
                 "role": "admin",
             },
             follow=True,
@@ -189,8 +200,8 @@ class RoleHierarchyTests(TestCase):
                 "email": "zz_hier_fake_sa@example.com",
                 "first_name": "Fake",
                 "last_name": "SA",
-                "password": self.password,
-                "confirm_password": self.password,
+                "password": "ComplexPassphrase99!",
+                "confirm_password": "ComplexPassphrase99!",
                 "role": "super_admin",
             },
         )

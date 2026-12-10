@@ -1,8 +1,12 @@
+from io import BytesIO
+
 from django.contrib.auth.hashers import make_password
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 
 from config.mongo import get_db
 from core.store import ensure_indexes
+from products.images import product_image_url, variant_image_url
 from users.documents import build_user_document
 
 
@@ -77,7 +81,7 @@ class ProductVariantTests(TestCase):
         )
         self.assertContains(created, "Variant created successfully.")
         self.assertContains(created, "ZZ Variant Milk")
-        self.assertContains(created, "Category: Dairy")
+        self.assertContains(created, "Dairy")
         self.assertContains(created, "1 variant")
         self.assertContains(created, "Skimmed Milk")
         self.assertContains(created, "fa-bottle-water")
@@ -149,7 +153,11 @@ class ProductVariantTests(TestCase):
         )
         listed = self.client.get("/products/?q=ZZ+Variant+Milk")
         self.assertContains(listed, "1 variant")
-        self.assertContains(listed, ">Variants<")
+        self.assertContains(listed, "product-grid-card")
+        self.assertContains(listed, "products-grid")
+        self.assertContains(listed, "data-products-layout")
+        self.assertContains(listed, "data-product-view-btn")
+        self.assertContains(listed, "placeholders/product_default.webp")
         found = self.client.get("/products/?q=ZZ+Skim+Search")
         self.assertContains(found, 'href="/products/zz_variant_milk/"')
         edited = self.client.post(
@@ -194,4 +202,226 @@ class ProductVariantTests(TestCase):
             self.db.product_variants.find_one(
                 {"product_id": milk["_id"], "name_id": "zz_whole"}
             )["active"]
+        )
+
+    def test_product_detail_falls_back_to_neutral_placeholder(self):
+        dairy = self.db.product_categories.find_one({"name_id": "dairy"})
+        product = self.db.products.find_one({"name_id": "zz_variant_milk"})
+        resolved = product_image_url(product, dairy)
+        self.assertIn("placeholders/product_default.webp", resolved)
+        self.assertNotIn("product_categories/", resolved)
+        detail = self.client.get("/products/zz_variant_milk/")
+        self.assertContains(detail, "placeholders/product_default.webp")
+        self.assertNotContains(detail, "product_categories/dairy.webp")
+        self.assertContains(detail, "product-detail-image")
+
+    def test_admin_can_set_product_image_url(self):
+        response = self.client.post(
+            "/products/zz_variant_milk/image/",
+            {"image_url": "https://example.com/milk.jpg"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        saved = self.db.products.find_one({"name_id": "zz_variant_milk"})
+        self.assertEqual(
+            saved.get("image"),
+            {
+                "source": "url",
+                "path": None,
+                "url": "https://example.com/milk.jpg",
+            },
+        )
+        detail = self.client.get("/products/zz_variant_milk/")
+        self.assertContains(detail, "https://example.com/milk.jpg")
+        self.assertContains(detail, "productImageModal")
+        self.assertContains(detail, "Change image")
+
+    def test_regular_user_cannot_change_product_image(self):
+        self.db.products.update_one(
+            {"name_id": "zz_variant_milk"},
+            {
+                "$set": {
+                    "image": {
+                        "source": "url",
+                        "path": None,
+                        "url": "https://example.com/keep-me.jpg",
+                    }
+                }
+            },
+        )
+        user = Client()
+        user.post("/login/", {"identifier": "zz_variant_user", "password": self._password})
+        denied = user.post(
+            "/products/zz_variant_milk/image/",
+            {
+                "image_url": "https://example.com/hijack.jpg",
+                "image_clear": "on",
+            },
+        )
+        self.assertRedirects(denied, "/")
+        saved = self.db.products.find_one({"name_id": "zz_variant_milk"})
+        self.assertEqual(
+            saved.get("image"),
+            {
+                "source": "url",
+                "path": None,
+                "url": "https://example.com/keep-me.jpg",
+            },
+        )
+
+    def test_variant_image_overrides_product_and_category(self):
+        dairy = self.db.product_categories.find_one({"name_id": "dairy"})
+        product = self.db.products.find_one({"name_id": "zz_variant_milk"})
+        self.db.products.update_one(
+            {"_id": product["_id"]},
+            {
+                "$set": {
+                    "image": {
+                        "source": "url",
+                        "path": None,
+                        "url": "https://example.com/product.jpg",
+                    }
+                }
+            },
+        )
+        product = self.db.products.find_one({"_id": product["_id"]})
+        self.client.post(
+            "/products/zz_variant_milk/variants/",
+            {"name": "ZZ Skim Image"},
+        )
+        variant = self.db.product_variants.find_one(
+            {"product_id": product["_id"], "name_id": "zz_skim_image"}
+        )
+        self.assertEqual(
+            variant_image_url(variant, product, dairy),
+            "https://example.com/product.jpg",
+        )
+        self.db.product_variants.update_one(
+            {"_id": variant["_id"]},
+            {
+                "$set": {
+                    "image": {
+                        "source": "url",
+                        "path": None,
+                        "url": "https://example.com/variant.jpg",
+                    }
+                }
+            },
+        )
+        variant = self.db.product_variants.find_one({"_id": variant["_id"]})
+        self.assertEqual(
+            variant_image_url(variant, product, dairy),
+            "https://example.com/variant.jpg",
+        )
+
+    def test_admin_can_set_variant_image_url(self):
+        self.client.post(
+            "/products/zz_variant_milk/variants/",
+            {"name": "ZZ Image Variant"},
+        )
+        response = self.client.post(
+            "/products/zz_variant_milk/variants/zz_image_variant/image/",
+            {"image_url": "https://example.com/variant-milk.jpg"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        product = self.db.products.find_one({"name_id": "zz_variant_milk"})
+        saved = self.db.product_variants.find_one(
+            {"product_id": product["_id"], "name_id": "zz_image_variant"}
+        )
+        self.assertEqual(
+            saved.get("image"),
+            {
+                "source": "url",
+                "path": None,
+                "url": "https://example.com/variant-milk.jpg",
+            },
+        )
+        detail = self.client.get("/products/zz_variant_milk/")
+        self.assertContains(detail, "variantImageModal")
+        self.assertContains(detail, "data-variant-image-open")
+        self.assertContains(detail, "https://example.com/variant-milk.jpg")
+
+    def test_regular_user_cannot_change_variant_image(self):
+        self.client.post(
+            "/products/zz_variant_milk/variants/",
+            {"name": "ZZ Guard Variant"},
+        )
+        product = self.db.products.find_one({"name_id": "zz_variant_milk"})
+        self.db.product_variants.update_one(
+            {"product_id": product["_id"], "name_id": "zz_guard_variant"},
+            {
+                "$set": {
+                    "image": {
+                        "source": "url",
+                        "path": None,
+                        "url": "https://example.com/keep-variant.jpg",
+                    }
+                }
+            },
+        )
+        user = Client()
+        user.post("/login/", {"identifier": "zz_variant_user", "password": self._password})
+        denied = user.post(
+            "/products/zz_variant_milk/variants/zz_guard_variant/image/",
+            {"image_url": "https://example.com/hijack-variant.jpg"},
+        )
+        self.assertRedirects(denied, "/")
+        saved = self.db.product_variants.find_one(
+            {"product_id": product["_id"], "name_id": "zz_guard_variant"}
+        )
+        self.assertEqual(
+            saved.get("image"),
+            {
+                "source": "url",
+                "path": None,
+                "url": "https://example.com/keep-variant.jpg",
+            },
+        )
+
+    def test_admin_can_upload_product_image(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow is required for upload tests")
+
+        buffer = BytesIO()
+        Image.new("RGB", (32, 32), color=(200, 40, 40)).save(buffer, format="PNG")
+        upload = SimpleUploadedFile(
+            "milk.png",
+            buffer.getvalue(),
+            content_type="image/png",
+        )
+        response = self.client.post(
+            "/products/zz_variant_milk/image/",
+            {"image_file": upload},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        saved = self.db.products.find_one({"name_id": "zz_variant_milk"})
+        self.assertEqual(
+            saved.get("image"),
+            {
+                "source": "upload",
+                "path": "products/zz_variant_milk.webp",
+                "url": None,
+            },
+        )
+        from pathlib import Path
+
+        from django.conf import settings
+
+        self.assertTrue(
+            (Path(settings.MEDIA_ROOT) / saved["image"]["path"]).is_file()
+        )
+        # Clear image
+        self.client.post(
+            "/products/zz_variant_milk/image/",
+            {"image_clear": "on"},
+            follow=True,
+        )
+        cleared = self.db.products.find_one({"name_id": "zz_variant_milk"})
+        self.assertEqual(
+            cleared.get("image"),
+            {"source": None, "path": None, "url": None},
         )

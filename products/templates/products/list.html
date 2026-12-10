@@ -3,15 +3,26 @@
 
 {% block title %}Products — RecipeHub{% endblock %}
 
+{% block main_class %}product-list-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products-list.css' %}?v=5">
+{% endblock %}
+
 {% block content %}
-<div class="page-head">
-    <h1>Products</h1>
+<div class="page-head product-list-head">
+    <div>
+        <h1>Products</h1>
+        <p class="lede product-list-lede">Explore ingredients and discover their available varieties.</p>
+    </div>
     {% if can_mutate_catalog %}
-        <a class="button" href="{% url 'product_create' %}"><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Product</a>
+        <a class="button" href="{% url 'product_create' %}">
+            <i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Product
+        </a>
     {% endif %}
 </div>
 
-<form method="get" class="list-search" role="search">
+<form method="get" class="list-search product-list-search" role="search">
     {% if filters.category %}
         <input type="hidden" name="category" value="{{ filters.category }}">
     {% endif %}
@@ -56,50 +67,82 @@
     </aside>
 
     <section class="list-results">
-        <div class="list-results-head">
-            <p class="list-results-count">
-                {% if pagination %}
-                    {{ pagination.total }} product{{ pagination.total|pluralize }}
-                {% else %}
-                    {{ products|length }} product{{ products|length|pluralize }}
-                {% endif %}
-            </p>
-            {% include "includes/active_filter_chips.html" %}
+        <div class="list-results-head product-list-results-head">
+            <div class="product-list-results-meta">
+                <p class="list-results-count">
+                    {% if pagination %}
+                        {{ pagination.total }} product{{ pagination.total|pluralize }}
+                    {% else %}
+                        {{ products|length }} product{{ products|length|pluralize }}
+                    {% endif %}
+                </p>
+                {% include "includes/active_filter_chips.html" %}
+            </div>
+            {% if products %}
+                <div class="product-view-toggle" role="group" aria-label="View mode">
+                    <button
+                        type="button"
+                        class="product-view-btn is-selected"
+                        data-product-view-btn="grid"
+                        aria-pressed="true"
+                        aria-label="Grid view"
+                        title="Grid view"
+                    >
+                        <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+                    </button>
+                    <button
+                        type="button"
+                        class="product-view-btn"
+                        data-product-view-btn="list"
+                        aria-pressed="false"
+                        aria-label="List view"
+                        title="List view"
+                    >
+                        <i class="fa-solid fa-list" aria-hidden="true"></i>
+                    </button>
+                </div>
+            {% endif %}
         </div>
 
         {% if products %}
-            <div class="table-wrap">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Product</th>
-                            <th>Variants</th>
-                            <th>Category</th>
-                            {% if can_view_inactive_catalog %}
-                                <th>Status</th>
-                            {% endif %}
-                            {% if can_mutate_catalog or can_manage_active %}
-                                <th>Actions</th>
-                            {% endif %}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for product in products %}
-                            <tr {% if not product.active %}class="is-inactive"{% endif %}>
-                                <td><strong><a href="{% url 'product_detail' product.name_id %}">{{ product.name }}</a></strong></td>
-                                <td>{{ product.variant_label }}</td>
-                                <td>{{ product.category_name }}</td>
+            <div class="product-results" data-product-results>
+                <div class="products-grid" data-products-layout>
+                    {% for product in products %}
+                        <article
+                            class="product-grid-card {% if not product.active %}is-inactive{% endif %}"
+                            data-product-card
+                        >
+                            <a
+                                href="{% url 'product_detail' product.name_id %}"
+                                class="product-grid-card-main"
+                                data-product-main
+                                aria-label="View {{ product.name }}"
+                            >
+                                <img
+                                    src="{{ product.image_url }}?v=2"
+                                    class="product-grid-image"
+                                    data-product-image
+                                    alt=""
+                                >
+                                <div class="product-grid-body" data-product-body>
+                                    <h2 class="product-grid-title" data-product-title>{{ product.name }}</h2>
+                                    <p class="product-grid-category" data-product-category>{{ product.category_name }}</p>
+                                    <p class="product-grid-count" data-product-count>{{ product.variant_label }}</p>
+                                </div>
+                            </a>
+                            <div class="product-grid-footer" data-product-footer>
+                                {% include "includes/favorite_button.html" with favorite_type="product" favorite_id=product.id favorite_name=product.name is_favorite=product.is_favorite %}
                                 {% if can_view_inactive_catalog %}
-                                    <td>
-                                        {% if product.active %}
-                                            <span class="badge badge-active">Active</span>
-                                        {% else %}
-                                            <span class="badge badge-inactive">Inactive</span>
-                                        {% endif %}
-                                    </td>
+                                    {% if product.active %}
+                                        <span class="badge badge-active">Active</span>
+                                    {% else %}
+                                        <span class="badge badge-inactive">Inactive</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span></span>
                                 {% endif %}
                                 {% if can_mutate_catalog or can_manage_active %}
-                                    <td class="actions">
+                                    <div class="product-grid-actions" data-product-actions>
                                         <a
                                             class="action-btn action-btn-view"
                                             href="{% url 'product_detail' product.name_id %}"
@@ -126,12 +169,12 @@
                                                 {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=product.name record_label="product" icon="fa-rotate-left" variant="reactivate" %}
                                             {% endif %}
                                         {% endif %}
-                                    </td>
+                                    </div>
                                 {% endif %}
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
             </div>
             {% include "includes/pagination.html" %}
         {% elif filters_active %}
@@ -145,8 +188,12 @@
 {{ filter_nav|json_script:"product-filter-nav" }}
 {% include "includes/filter_options_modal.html" with modal_id="productCategoriesFilterModal" title="Product Categories" groups=category_modal_groups param_key="category" multi=False nav_script_id="product-filter-nav" %}
 {% include "includes/filter_options_modal.html" with modal_id="unitsFilterModal" title="Units" groups=unit_modal_groups param_key="unit" multi=False nav_script_id="product-filter-nav" %}
+{% if not current_user %}
+    {% include "components/login_required_modal.html" with modal_title="Sign in to continue" modal_body="Favorites are saved to your account. Sign in or create an account to keep recipes and products." %}
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script src="{% static 'core/filter_modal.js' %}?v=2"></script>
+<script src="{% static 'js/products-view.js' %}?v=2"></script>
 {% endblock %}

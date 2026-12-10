@@ -137,11 +137,12 @@ def build_status_options(
     filters: dict,
     *,
     include_all: bool = True,
+    all_label: str = "All",
 ) -> list[dict]:
     current = filters.get("status") or "all"
     choices = []
     if include_all:
-        choices.append(("all", "All"))
+        choices.append(("all", all_label))
     choices.extend([("active", "Active"), ("inactive", "Inactive")])
     items = []
     for code, label in choices:

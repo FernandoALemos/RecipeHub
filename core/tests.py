@@ -77,6 +77,7 @@ class CatalogPersistenceTests(TestCase):
             {
                 "name": "ZZ Hardening Test",
                 "description": "Temporary category for backend checks",
+                "image": "product_categories/dairy.webp",
             },
             follow=True,
         )
@@ -85,6 +86,7 @@ class CatalogPersistenceTests(TestCase):
         self.assertIsNotNone(saved)
         self.assertEqual(saved["name"], "ZZ Hardening Test")
         self.assertEqual(saved["name_id"], "zz_hardening_test")
+        self.assertEqual(saved["image"], "product_categories/dairy.webp")
         self.assertNotIn("slug", saved)
         self.assertTrue(saved["active"])
 
@@ -189,7 +191,8 @@ class CatalogPersistenceTests(TestCase):
             products = json.loads(
                 (data_dir / "products.json").read_text(encoding="utf-8")
             )
-            self.assertTrue(any(item["name_id"] == "dairy" for item in categories))
+            dairy = next(item for item in categories if item["name_id"] == "dairy")
+            self.assertEqual(dairy["image"], "product_categories/dairy.webp")
             self.assertTrue(all("slug" not in item for item in categories))
             egg = next(item for item in products if item["name"] == "Egg")
             self.assertEqual(egg["name_id"], "egg")
@@ -201,13 +204,18 @@ class CatalogPersistenceTests(TestCase):
     def test_edit_category_regenerates_name_id(self):
         self.client.post(
             "/categories/products/create/",
-            {"name": "ZZ Hardening Test", "description": "old"},
+            {
+                "name": "ZZ Hardening Test",
+                "description": "old",
+                "image": "",
+            },
         )
         response = self.client.post(
             "/categories/products/zz_hardening_test/edit/",
             {
                 "name": "ZZ Hardening Renamed",
                 "description": "new",
+                "image": "product_categories/vegetables.webp",
                 "active": "on",
             },
             follow=True,
@@ -218,7 +226,16 @@ class CatalogPersistenceTests(TestCase):
         self.assertIsNotNone(saved)
         self.assertEqual(saved["name"], "ZZ Hardening Renamed")
         self.assertEqual(saved["description"], "new")
+        self.assertEqual(saved["image"], "product_categories/vegetables.webp")
         self.assertTrue(saved["active"])
+
+    def test_product_category_form_offers_image_selector(self):
+        response = self.client.get("/categories/products/create/")
+        self.assertContains(response, 'name="image"')
+        self.assertContains(response, "category-image-preview")
+        self.assertContains(response, "product_categories/dairy.webp")
+        self.assertContains(response, "images/placeholders/product_category_default.webp")
+        self.assertContains(response, "/media/product_categories/dairy.webp")
 
     def test_edit_category_rejects_duplicate_name_id(self):
         self.client.post(
@@ -377,6 +394,22 @@ class CatalogPersistenceTests(TestCase):
         self.assertNotContains(response, "Clear filters")
         self.assertContains(response, "Inactive")
         self.assertNotContains(response, "Delete")
+
+    def test_product_category_cards_link_to_filtered_products(self):
+        dairy = self.db.product_categories.find_one({"name_id": "dairy"})
+        self.assertIsNotNone(dairy)
+        product_count = self.db.products.count_documents({"category_id": dairy["_id"]})
+
+        response = self.client.get("/categories/products/")
+        self.assertContains(response, 'href="/products/?category=dairy"')
+        self.assertContains(response, "category-card-main")
+        if product_count == 1:
+            self.assertContains(response, "1 product")
+        else:
+            self.assertContains(response, f"{product_count} products")
+        self.assertContains(response, "/media/product_categories/dairy.webp")
+        self.assertContains(response, "All categories")
+        self.assertContains(response, "data-category-view-btn")
 
     def test_category_hub_links_both_kinds(self):
         response = self.client.get("/categories/")
@@ -645,7 +678,9 @@ class CatalogPersistenceTests(TestCase):
         self.assertEqual(saved["ingredients"][1]["variant_id"], skimmed["_id"])
         self.assertIsInstance(saved["ingredients"][1]["variant_id"], ObjectId)
         detail = self.client.get("/recipes/zz_variant_pancakes/")
-        self.assertContains(detail, "Any compatible variant")
+        # Detail UI omits the generic "Any compatible variant" label.
+        self.assertNotContains(detail, "Any compatible variant")
+        self.assertContains(detail, "ZZ Variant Milk")
         self.assertContains(detail, "Skimmed Milk")
         form = self.client.get("/recipes/zz_variant_pancakes/edit/")
         self.assertContains(form, "Any compatible variant")
@@ -697,10 +732,13 @@ class CatalogPersistenceTests(TestCase):
         self.assertContains(response, "js-product-search")
         self.assertContains(response, "Search a product")
     def test_recipe_detail_shows_ingredients_and_steps(self):
-        self.client.post("/recipes/create/", self._recipe_payload())
+        self.client.post("/recipes/create/", self._recipe_payload(), follow=True)
         response = self.client.get("/recipes/zz_hardening_pizza/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "ZZ Hardening Pizza")
+        self.assertContains(response, "recipe-detail-hero")
+        self.assertContains(response, "recipe-detail-image")
+        self.assertContains(response, "placeholders/recipe_default.webp")
         self.assertContains(response, "Water")
         self.assertContains(response, "cup")
         self.assertContains(response, "Olive Oil")
@@ -708,7 +746,68 @@ class CatalogPersistenceTests(TestCase):
         self.assertContains(response, "Mix.")
         self.assertContains(response, "Bake.")
         self.assertContains(response, "Active")
+        self.assertContains(response, "data-recipe-ingredients")
+        self.assertContains(response, "data-servings-value")
+        self.assertContains(response, "data-ingredient-check")
+        self.assertContains(response, "recipe-step")
+        self.assertContains(response, "Total time")
+        self.assertContains(response, "40 min")  # prep 30 + cook 10 from payload
         self.assertContains(response, "/recipes/zz_hardening_pizza/edit/")
+
+    def test_recipe_form_allows_image_management_for_logged_in_users(self):
+        create_form = self.client.get("/recipes/create/")
+        self.assertContains(create_form, "entity-image-field")
+        self.assertContains(create_form, 'enctype="multipart/form-data"')
+        self.assertContains(create_form, "placeholders/recipe_default.webp")
+
+        payload = self._recipe_payload()
+        payload["image_url"] = "https://example.com/pizza.jpg"
+        created = self.client.post("/recipes/create/", payload, follow=True)
+        self.assertEqual(created.status_code, 200)
+        saved = self.db.recipes.find_one({"name_id": "zz_hardening_pizza"})
+        self.assertEqual(
+            saved.get("image"),
+            {
+                "source": "url",
+                "path": None,
+                "url": "https://example.com/pizza.jpg",
+            },
+        )
+        detail = self.client.get("/recipes/zz_hardening_pizza/")
+        self.assertContains(detail, "https://example.com/pizza.jpg")
+        self.assertNotContains(detail, "placeholders/recipe_default.webp")
+
+        # Regular users can also manage recipe images (unlike products).
+        self.client.post("/logout/")
+        self.db.users.insert_one(
+            build_user_document(
+                username="zz_recipe_image_user",
+                email="zz_recipe_image_user@example.com",
+                password_hash=make_password(self._password),
+                role="user",
+            )
+        )
+        login = self.client.post(
+            "/login/",
+            {"identifier": "zz_recipe_image_user", "password": self._password},
+        )
+        self.assertEqual(login.status_code, 302)
+        cleared = self.client.post(
+            "/recipes/zz_hardening_pizza/edit/",
+            {
+                **self._recipe_payload(),
+                "image_clear": "on",
+            },
+            follow=True,
+        )
+        self.assertEqual(cleared.status_code, 200)
+        updated = self.db.recipes.find_one({"name_id": "zz_hardening_pizza"})
+        self.assertEqual(
+            updated.get("image"),
+            {"source": None, "path": None, "url": None},
+        )
+        detail_after = self.client.get("/recipes/zz_hardening_pizza/")
+        self.assertContains(detail_after, "placeholders/recipe_default.webp")
 
     def test_edit_recipe_updates_fields_and_reorders_steps(self):
         self.client.post("/recipes/create/", self._recipe_payload())
@@ -787,23 +886,20 @@ class CatalogPersistenceTests(TestCase):
         self.assertContains(reactivate, "Recipe reactivated successfully.")
 
     def test_recipe_list_uses_view_edit_and_suspend_actions(self):
-        self.client.post("/recipes/create/", self._recipe_payload())
-        response = self.client.get("/recipes/")
+        created = self.client.post("/recipes/create/", self._recipe_payload(), follow=True)
+        self.assertEqual(created.status_code, 200)
+        response = self.client.get("/recipes/?q=ZZ+Hardening+Pizza")
+        self.assertContains(response, "recipe-grid-card")
+        self.assertContains(response, "recipes-grid")
+        self.assertContains(response, "data-recipe-view-btn")
+        self.assertContains(response, "placeholders/recipe_default.webp")
         self.assertContains(response, "/recipes/zz_hardening_pizza/")
         self.assertContains(response, "/recipes/zz_hardening_pizza/edit/")
         self.assertContains(response, "View")
         self.assertContains(response, "Edit")
         self.assertContains(response, "Suspend")
         self.assertContains(response, 'name="q"')
-        self.assertContains(response, 'name="category"')
-        self.assertContains(response, 'name="ingredient_match"')
-        self.assertContains(response, "Contains all selected ingredients")
-        self.assertContains(response, "Contains any selected ingredient")
-        self.assertContains(response, "js-ingredient-filter-search")
-        self.assertContains(response, "ingredient-filter-options")
-        self.assertContains(response, 'name="difficulty"')
-        self.assertContains(response, 'name="tag"')
-        self.assertContains(response, 'name="max_prep"')
+        self.assertContains(response, "recipe-grid-actions")
         self.assertNotContains(response, "Delete")
 
     def test_recipe_status_filter_hides_inactive_from_active(self):

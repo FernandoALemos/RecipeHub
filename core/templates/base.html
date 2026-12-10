@@ -20,7 +20,10 @@
     </script>
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
-    <link rel="stylesheet" href="{% static 'core/styles.css' %}?v=44">
+    <link rel="stylesheet" href="{% static 'core/styles.css' %}?v=57">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="stylesheet" href="{% static 'css/favorites.css' %}?v=3">
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
     <header class="site-header">
@@ -42,14 +45,18 @@
                 <i class="fa-solid fa-utensils" aria-hidden="true"></i>
                 Recipes
             </a>
+            <a href="{% url 'favorite_list' %}" class="{% if '/favorites/' in request.path %}active{% endif %}">
+                <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                Favorites
+            </a>
             <a href="{% url 'meal_plan_list' %}" class="{% if '/meal-plans/' in request.path %}active{% endif %}">
                 <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
                 Meal Plans
             </a>
-            <span class="soon">
+            <a href="{% url 'shopping_list_list' %}" class="{% if '/shopping-lists/' in request.path %}active{% endif %}">
                 <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
                 Shopping Lists
-            </span>
+            </a>
             {% if current_user %}
                 <details class="account-menu">
                     <summary>{{ current_user.username }}</summary>
@@ -68,7 +75,7 @@
                     </div>
                 </details>
             {% else %}
-                <a href="{% url 'login' %}" class="{% if request.path == '/login/' %}active{% endif %}">Login</a>
+                <a href="{% url 'login' %}" class="{% if request.path == '/login/' %}active{% endif %}">Sign In</a>
                 <a href="{% url 'register' %}" class="{% if request.path == '/register/' %}active{% endif %}">Register</a>
             {% endif %}
             <button
@@ -113,6 +120,7 @@
     <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'core/theme.js' %}?v=2"></script>
     <script src="{% static 'core/actions.js' %}?v=1"></script>
+    <script src="{% static 'js/favorites.js' %}?v=1"></script>
     <script>
         document.querySelectorAll(".toast").forEach((toast) => {
             const close = toast.querySelector(".toast-close");

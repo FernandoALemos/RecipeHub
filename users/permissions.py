@@ -78,6 +78,16 @@ def can_manage_active(user) -> bool:
     return is_staff(user)
 
 
+def can_manage_product_images(user) -> bool:
+    """Upload, replace, or clear product/variant images (Admin / Super Admin)."""
+    return is_staff(user)
+
+
+def can_manage_recipe_images(user) -> bool:
+    """Upload, replace, or clear recipe images (any logged-in user who can edit recipes)."""
+    return can_mutate_catalog(user)
+
+
 def can_manage_users(user) -> bool:
     """Access /users/ list and basic user admin."""
     return is_staff(user)

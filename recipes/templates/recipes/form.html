@@ -3,6 +3,10 @@
 
 {% block title %}{{ heading }} — RecipeHub{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/entity-images.css' %}?v=1">
+{% endblock %}
+
 {% block content %}
 <div class="page-head">
     <h1>{{ heading }}</h1>
@@ -17,7 +21,7 @@
     </ul>
 {% endif %}
 
-<form method="post" class="form" id="recipe-form">
+<form method="post" class="form" id="recipe-form" enctype="multipart/form-data">
     {% csrf_token %}
     <label>
         Name
@@ -30,6 +34,10 @@
         Description
         <textarea name="description" rows="3">{{ form.description }}</textarea>
     </label>
+
+    {% if can_manage_recipe_images %}
+        {% include "includes/entity_image_field.html" with image_field=image_field %}
+    {% endif %}
 
     <div class="form-grid">
         <label>
@@ -125,7 +133,7 @@
                     <span class="step-number js-step-number" aria-hidden="true">{{ forloop.counter }}</span>
                     <label>
                         Step
-                        <textarea name="step_description" rows="2">{{ step.description }}</textarea>
+                        <textarea name="step_description" rows="4">{{ step.description }}</textarea>
                     </label>
                     <div class="step-actions">
                         <button type="button" class="button button-ghost js-move-step-up">Up</button>
@@ -194,7 +202,7 @@
         <span class="step-number js-step-number" aria-hidden="true">1</span>
         <label>
             Step
-            <textarea name="step_description" rows="2"></textarea>
+            <textarea name="step_description" rows="4"></textarea>
         </label>
         <div class="step-actions">
             <button type="button" class="button button-ghost js-move-step-up">Up</button>
@@ -207,4 +215,7 @@
 {{ product_catalog|json_script:"product-catalog" }}
 {{ product_options|json_script:"product-options" }}
 <script src="{% static 'recipes/recipe_form.js' %}?v=4"></script>
+{% if can_manage_recipe_images %}
+<script src="{% static 'js/entity-image-field.js' %}?v=1"></script>
+{% endif %}
 {% endblock %}

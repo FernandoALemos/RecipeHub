@@ -3,102 +3,119 @@
         "name": "Condiments & Sauces",
         "name_id": "condiments_sauces",
         "description": "Vinegars, mustard, soy sauce and other condiments",
-        "active": true
+        "active": true,
+        "image": "product_categories/condiments_sauces.webp"
     },
     {
         "name": "Dairy",
         "name_id": "dairy",
         "description": "Milk, cheese, yogurt, cream and other dairy products",
-        "active": true
+        "active": true,
+        "image": "product_categories/dairy.webp"
     },
     {
         "name": "Eggs",
         "name_id": "eggs",
         "description": "Eggs and egg-based products",
-        "active": true
+        "active": true,
+        "image": "product_categories/eggs.webp"
     },
     {
         "name": "Fish & Seafood",
         "name_id": "fish_seafood",
         "description": "Fish, shellfish and other seafood",
-        "active": true
+        "active": true,
+        "image": "product_categories/fish_seafood.webp"
     },
     {
         "name": "Flours & Starches",
         "name_id": "flours_starches",
         "description": "Flours, starches and similar baking products",
-        "active": true
+        "active": true,
+        "image": "product_categories/flours_starches.webp"
     },
     {
         "name": "Fruits",
         "name_id": "fruits",
         "description": "Fresh and preserved fruits",
-        "active": true
+        "active": true,
+        "image": "product_categories/fruits.webp"
     },
     {
         "name": "Grains & Cereals",
         "name_id": "grains_cereals",
         "description": "Rice, oats, corn, quinoa and other grains",
-        "active": true
+        "active": true,
+        "image": "product_categories/grains_cereals.webp"
     },
     {
         "name": "Herbs & Spices",
         "name_id": "herbs_spices",
         "description": "Fresh herbs, dried herbs, spices and seasonings",
-        "active": true
+        "active": true,
+        "image": "product_categories/herbs_spices.webp"
     },
     {
         "name": "Legumes",
         "name_id": "legumes",
         "description": "Lentils, chickpeas, beans and other legumes",
-        "active": true
+        "active": true,
+        "image": "product_categories/legumes.webp"
     },
     {
         "name": "Meat",
         "name_id": "meat",
         "description": "Beef, pork, lamb and other meats",
-        "active": true
+        "active": true,
+        "image": "product_categories/meat.webp"
     },
     {
         "name": "Nuts & Seeds",
         "name_id": "nuts_seeds",
         "description": "Nuts, peanuts and edible seeds",
-        "active": true
+        "active": true,
+        "image": "product_categories/nuts_seeds.webp"
     },
     {
         "name": "Oils & Fats",
         "name_id": "oils_fats",
         "description": "Cooking oils and edible fats",
-        "active": true
+        "active": true,
+        "image": "product_categories/oils_fats.webp"
     },
     {
         "name": "Other",
         "name_id": "other",
         "description": "Products that do not belong to another category",
-        "active": true
+        "active": true,
+        "image": "product_categories/other.webp"
     },
     {
         "name": "Poultry",
         "name_id": "poultry",
         "description": "Chicken, turkey, duck and other poultry",
-        "active": true
+        "active": true,
+        "image": "product_categories/poultry.webp"
     },
     {
         "name": "Sweeteners",
         "name_id": "sweeteners",
         "description": "Sugar, honey and other sweeteners",
-        "active": true
+        "active": true,
+        "image": "product_categories/sweeteners.webp"
     },
     {
         "name": "Vegetables",
         "name_id": "vegetables",
         "description": "Vegetables, roots and leafy greens",
-        "active": true
+        "active": true,
+        "image": "product_categories/vegetables.webp"
     },
     {
         "name": "Water & Cooking Liquids",
         "name_id": "water_cooking_liquids",
         "description": "Water, broths and other cooking liquids",
-        "active": true
+        "active": true,
+        "image": "product_categories/water_cooking_liquids.webp"
     }
 ]

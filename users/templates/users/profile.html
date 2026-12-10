@@ -1,43 +1,265 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ heading }} — RecipeHub{% endblock %}
 
+{% block main_class %}profile-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=3">
+{% endblock %}
+
 {% block content %}
-<div class="page-head">
-    <h1>{{ heading }}</h1>
-    <a class="button button-ghost" href="{% url 'user_edit' profile_user.username %}"><i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>Edit</a>
+<div class="page-head profile-page-head">
+    <div>
+        <h1>{{ heading }}</h1>
+        <p class="lede profile-lede">Manage your personal information and account settings.</p>
+    </div>
 </div>
 
-<dl class="profile-fields">
-    <div>
-        <dt>Username</dt>
-        <dd>{{ profile_user.username }}</dd>
+<section class="profile-hero-card" aria-label="Profile overview">
+    <div class="profile-hero-banner">
+        <img
+            src="{% static 'images/profile/hero.webp' %}?v=1"
+            alt=""
+            class="profile-hero-image"
+        >
     </div>
-    <div>
-        <dt>Email</dt>
-        <dd>{{ profile_user.email }}</dd>
+    <div class="profile-hero-body">
+        <div class="profile-hero-identity">
+            <div class="profile-avatar-wrap">
+                {% if profile_user.avatar.mode == "custom" %}
+                    <img
+                        class="profile-avatar profile-avatar-photo"
+                        src="{{ profile_user.avatar.url }}?v=2"
+                        alt=""
+                        data-profile-avatar-display
+                    >
+                {% elif profile_user.avatar.mode == "initials" %}
+                    <div class="profile-avatar profile-avatar-initials" aria-hidden="true">
+                        {{ profile_user.avatar.initials }}
+                    </div>
+                {% else %}
+                    <div class="profile-avatar profile-avatar-generic" aria-hidden="true">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    </div>
+                {% endif %}
+                <button
+                    type="button"
+                    class="profile-avatar-change"
+                    data-bs-toggle="modal"
+                    data-bs-target="#profileImageModal"
+                    aria-label="Change profile photo"
+                    title="Change profile photo"
+                >
+                    <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="profile-hero-copy">
+                <h2 class="profile-display-name">{{ profile_user.display_name }}</h2>
+                <p class="profile-username">@{{ profile_user.username }}</p>
+                <div class="profile-hero-badges">
+                    <span class="profile-role-badge">
+                        {% if profile_user.role == "super_admin" %}
+                            <i class="fa-solid fa-crown" aria-hidden="true"></i>
+                        {% elif profile_user.role == "admin" %}
+                            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                        {% else %}
+                            <i class="fa-solid fa-user" aria-hidden="true"></i>
+                        {% endif %}
+                        {{ profile_user.role_label }}
+                    </span>
+                    {% if profile_user.active %}
+                        <span class="badge badge-active">Active</span>
+                    {% else %}
+                        <span class="badge badge-inactive">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <a class="button profile-edit-btn" href="{% url 'user_edit' profile_user.username %}">
+            <i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>
+            Edit profile
+        </a>
     </div>
-    <div>
-        <dt>First name</dt>
-        <dd>{{ profile_user.first_name|default:"—" }}</dd>
+</section>
+
+<section class="profile-stats" aria-label="Activity shortcuts">
+    {% for stat in profile_stats %}
+        <a class="profile-stat-card" href="{{ stat.url }}">
+            <span class="profile-stat-icon" aria-hidden="true">
+                <i class="fa-solid {{ stat.icon }}"></i>
+            </span>
+            <span class="profile-stat-copy">
+                <span class="profile-stat-label">{{ stat.label }}</span>
+                <span class="profile-stat-value">{{ stat.value }}</span>
+            </span>
+        </a>
+    {% endfor %}
+</section>
+
+<section class="profile-panel" aria-labelledby="profile-personal-title">
+    <header class="profile-panel-head">
+        <h2 id="profile-personal-title">
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+            Personal Information
+        </h2>
+    </header>
+    <dl class="profile-info-grid">
+        <div>
+            <dt>First name</dt>
+            <dd>{{ profile_user.first_name|default:"—" }}</dd>
+        </div>
+        <div>
+            <dt>Last name</dt>
+            <dd>{{ profile_user.last_name|default:"—" }}</dd>
+        </div>
+        <div>
+            <dt>Username</dt>
+            <dd>{{ profile_user.username }}</dd>
+        </div>
+        <div>
+            <dt>Email address</dt>
+            <dd>{{ profile_user.email_masked }}</dd>
+        </div>
+    </dl>
+</section>
+
+<section class="profile-panel" aria-labelledby="profile-security-title">
+    <header class="profile-panel-head">
+        <h2 id="profile-security-title">
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+            Account &amp; Security
+        </h2>
+    </header>
+    <dl class="profile-info-grid profile-info-grid-security">
+        <div>
+            <dt>Account role</dt>
+            <dd>{{ profile_user.role_label }}</dd>
+        </div>
+        <div>
+            <dt>Account status</dt>
+            <dd>
+                {% if profile_user.active %}
+                    <span class="badge badge-active">Active</span>
+                {% else %}
+                    <span class="badge badge-inactive">Inactive</span>
+                {% endif %}
+            </dd>
+        </div>
+        <div>
+            <dt>Member since</dt>
+            <dd>{{ profile_user.member_since }}</dd>
+        </div>
+    </dl>
+    <div class="profile-password-row">
+        <div class="profile-password-copy">
+            <span class="profile-password-icon" aria-hidden="true">
+                <i class="fa-solid fa-lock"></i>
+            </span>
+            <div>
+                <p class="profile-password-title">Password</p>
+                <p class="profile-password-hint">Manage your account password.</p>
+            </div>
+        </div>
+        <a
+            class="button button-ghost profile-password-btn"
+            href="{% url 'user_edit' profile_user.username %}"
+        >
+            Change password
+        </a>
     </div>
-    <div>
-        <dt>Last name</dt>
-        <dd>{{ profile_user.last_name|default:"—" }}</dd>
+</section>
+
+<div
+    class="modal fade"
+    id="profileImageModal"
+    tabindex="-1"
+    aria-labelledby="profileImageModalTitle"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content profile-image-modal">
+            <form
+                method="post"
+                action="{% url 'profile_image_update' %}"
+                enctype="multipart/form-data"
+                data-profile-image-form
+            >
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="profileImageModalTitle">
+                        <i class="fa-regular fa-image" aria-hidden="true"></i>
+                        Profile photo
+                    </h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="profile-image-current">
+                        <span class="profile-image-label">Current photo</span>
+                        <div
+                            class="profile-image-preview-frame"
+                            data-profile-image-preview-frame
+                            data-avatar-mode="{{ profile_user.avatar.mode }}"
+                            data-initials="{{ profile_user.avatar.initials }}"
+                        >
+                            {% if profile_user.avatar.mode == "custom" %}
+                                <img
+                                    src="{{ profile_user.avatar.url }}?v=2"
+                                    alt="Current profile photo"
+                                    data-profile-image-preview
+                                >
+                            {% elif profile_user.avatar.mode == "initials" %}
+                                <span class="profile-image-preview-initials" data-profile-image-fallback>
+                                    {{ profile_user.avatar.initials }}
+                                </span>
+                            {% else %}
+                                <span class="profile-image-preview-generic" data-profile-image-fallback>
+                                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <label class="profile-image-dropzone" data-profile-image-dropzone>
+                        <input
+                            type="file"
+                            name="image_file"
+                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            class="visually-hidden"
+                            data-profile-image-file
+                        >
+                        <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                        <span class="profile-image-dropzone-title">Choose an image or drag it here</span>
+                        <span class="profile-image-dropzone-hint">JPG, PNG, WEBP — Max. 5 MB</span>
+                    </label>
+
+                    <input type="checkbox" name="image_clear" value="on" class="visually-hidden" data-profile-image-clear>
+                </div>
+                <div class="modal-footer profile-image-modal-footer">
+                    {% if profile_user.avatar.has_own_image %}
+                        <button
+                            type="submit"
+                            class="profile-image-remove"
+                            data-profile-image-remove
+                        >
+                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                            Remove photo
+                        </button>
+                    {% else %}
+                        <span></span>
+                    {% endif %}
+                    <div class="profile-image-modal-actions">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="button">Save photo</button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
-    <div>
-        <dt>Role</dt>
-        <dd>{{ profile_user.role_label }}</dd>
-    </div>
-    <div>
-        <dt>Status</dt>
-        <dd>
-            {% if profile_user.active %}
-                <span class="badge badge-active">Active</span>
-            {% else %}
-                <span class="badge badge-inactive">Inactive</span>
-            {% endif %}
-        </dd>
-    </div>
-</dl>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/profile-image-modal.js' %}?v=1"></script>
 {% endblock %}

@@ -245,6 +245,148 @@ h2 { margin: 0 0 0.35rem; font-size: 1.1rem; }
     max-width: 28rem;
 }
 
+main.auth-register {
+    max-width: none;
+    width: 100%;
+    padding: 0;
+}
+
+.register-visual-photo {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 18rem;
+    object-fit: cover;
+}
+
+.login-visual-photo {
+    width: 100%;
+    height: 15rem;
+    object-fit: cover;
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 1rem;
+    font-weight: 700;
+}
+
+.auth-card .form {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    gap: 0.85rem;
+}
+
+.auth-card .form .field {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.auth-card .form .field-label {
+    font-weight: 600;
+}
+
+.auth-card .form .field-control {
+    position: relative;
+    display: block;
+}
+
+.auth-card .form .field-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    width: 1rem;
+    text-align: center;
+}
+
+.auth-card .form .field-control input {
+    width: 100%;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 0.62rem 0.75rem 0.62rem 2.35rem;
+}
+
+.auth-card .form .field-control:has(.field-reveal) input {
+    padding-right: 2.6rem;
+}
+
+.auth-card .form .field-reveal {
+    position: absolute;
+    right: 0.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 0.35rem 0.55rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.auth-card .form .field-reveal:hover,
+.auth-card .form .field-reveal[aria-pressed="true"] {
+    color: var(--ink);
+}
+
+.login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.login-remember {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    font-weight: 400;
+}
+
+.login-remember input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.auth-card .form button[type="submit"] {
+    width: 100%;
+    margin-top: 0.15rem;
+    padding: 0.7rem 1rem;
+}
+
+.password-rules {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.28rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.password-rules li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.password-rules li.is-met {
+    color: var(--bs-success-text-emphasis);
+}
+
+.password-rules li.is-unmet {
+    color: var(--bs-danger-text-emphasis);
+}
 
 .list-filters label {
     display: grid;
@@ -319,33 +461,6 @@ h2 { margin: 0 0 0.35rem; font-size: 1.1rem; }
     cursor: pointer;
 }
 
-.home-grid {
-    display: grid;
-    gap: 0.75rem;
-}
-
-.home-card {
-    display: block;
-    padding: 1rem 1.1rem;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    text-decoration: none;
-    color: var(--ink);
-    font-weight: 600;
-}
-
-.home-card.disabled {
-    color: var(--muted);
-    font-weight: 500;
-}
-
-.home-card small {
-    display: block;
-    font-weight: 400;
-    color: var(--muted);
-}
-
 .record-list {
     list-style: none;
     padding: 0;
@@ -383,6 +498,20 @@ h2 { margin: 0 0 0.35rem; font-size: 1.1rem; }
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     gap: 0.75rem 1rem;
+    align-items: start;
+}
+
+.form-grid > label {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.form-grid > label > input,
+.form-grid > label > select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .repeat-list {
@@ -395,12 +524,12 @@ h2 { margin: 0 0 0.35rem; font-size: 1.1rem; }
 .step-row {
     display: grid;
     gap: 0.5rem 0.6rem;
-    align-items: end;
     padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--line);
 }
 
 .ingredient-row {
+    align-items: end;
     grid-template-columns: minmax(11rem, 1.3fr) minmax(11rem, 1.1fr) auto minmax(8rem, 1fr) auto;
 }
 
@@ -548,18 +677,35 @@ h2 { margin: 0 0 0.35rem; font-size: 1.1rem; }
 
 .step-row {
     grid-template-columns: 2.25rem 1fr auto;
+    align-items: start;
+}
+
+.step-row > label {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.step-row textarea {
+    width: 100%;
+    min-height: 6.5rem;
+    line-height: 1.45;
+    resize: vertical;
+    box-sizing: border-box;
+    overflow: auto;
 }
 
 .step-number {
     font-weight: 700;
     color: var(--muted);
-    padding-bottom: 0.55rem;
+    padding-top: 1.85rem;
 }
 
 .step-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
+    padding-top: 1.85rem;
 }
 
 .recipe-section {
@@ -1635,7 +1781,7 @@ button.button-quiet {
 }
 
 .product-variant-description {
-    margin: 0 0 0 1.85rem;
+    margin: 0.15rem 0 0;
     color: var(--muted);
     font-size: 0.9rem;
 }
@@ -1692,4 +1838,276 @@ button.button-quiet {
 
 .product-sheet-add-row .button {
     padding: 0.45rem 0.85rem;
+}
+
+.shop-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.85rem 0 0;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.shop-card {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+}
+
+.shop-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.shop-card h3 {
+    margin: 0 0 0.15rem;
+    font-size: 1.05rem;
+}
+
+.shop-card .meta {
+    margin: 0;
+}
+
+.shop-card-progress {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.shop-card-percent {
+    font-weight: 600;
+}
+
+.shop-progress-track {
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+}
+
+.shop-progress-track-lg {
+    height: 0.55rem;
+    margin: 0.65rem 0 0.85rem;
+}
+
+.shop-progress-fill {
+    display: block;
+    height: 100%;
+    background: var(--ok, #2f9e44);
+}
+
+.badge-shop-idle {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--line);
+}
+
+.badge-shop-progress {
+    background: color-mix(in srgb, var(--ok, #2f9e44) 18%, transparent);
+    color: var(--ok, #2f9e44);
+    border: 1px solid color-mix(in srgb, var(--ok, #2f9e44) 40%, var(--line));
+}
+
+.badge-shop-done {
+    background: color-mix(in srgb, var(--ok, #2f9e44) 22%, transparent);
+    color: var(--ok, #2f9e44);
+    border: 1px solid color-mix(in srgb, var(--ok, #2f9e44) 45%, var(--line));
+}
+
+.badge-count {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+}
+
+.shop-card-actions {
+    justify-content: flex-end;
+}
+
+.shop-demo {
+    margin-top: 1.25rem;
+}
+
+.shop-checklist {
+    margin-top: 1rem;
+    padding: 1rem 1.1rem 1.15rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+}
+
+.shop-checklist-demo {
+    margin-top: 1rem;
+}
+
+.shop-checklist-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.shop-checklist-head h2,
+.shop-checklist-head h3 {
+    margin: 0;
+}
+
+.shop-check-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+}
+
+.shop-check-row {
+    border-radius: 8px;
+}
+
+.shop-check-label,
+.shop-check-toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.55rem 0.45rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.shop-check-label input {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--ok, #2f9e44);
+}
+
+.shop-check-name {
+    font-weight: 600;
+}
+
+.shop-check-amount {
+    color: var(--muted);
+}
+
+.shop-check-row.is-purchased .shop-check-name {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.shop-check-mark {
+    color: var(--muted);
+    width: 1.1rem;
+    text-align: center;
+}
+
+.shop-check-row.is-purchased .shop-check-mark {
+    color: var(--ink);
+}
+
+.shop-checklist-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+}
+
+.shop-checklist-foot-note,
+.shop-demo-note,
+.shop-empty {
+    margin: 0.85rem 0 0;
+    color: var(--muted);
+}
+
+.shop-check-form {
+    margin: 0;
+}
+
+.shop-demo-intro {
+    margin: 0 0 0.85rem;
+}
+
+.shop-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.shop-source-fieldset {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.85rem 1rem 1rem;
+    margin: 0 0 1rem;
+    display: grid;
+    gap: 0.65rem;
+}
+
+.shop-source-fieldset legend {
+    padding: 0 0.25rem;
+    font-weight: 600;
+}
+
+.shop-source-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: start;
+    margin: 0;
+}
+
+.shop-source-option span {
+    display: grid;
+    gap: 0.15rem;
+}
+
+.shop-source-option .meta {
+    display: block;
+}
+
+.shop-check-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem;
+    align-items: center;
+}
+
+.shop-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.shop-remove-form {
+    margin: 0;
+}
+
+.shop-item-qty {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+    .shop-check-main {
+        grid-template-columns: 1fr;
+    }
+
+    .shop-item-actions {
+        justify-content: flex-end;
+    }
 }

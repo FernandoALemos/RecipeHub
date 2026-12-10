@@ -1,45 +1,144 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ product.name }} — RecipeHub{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/product-detail.css' %}?v=3">
+{% endblock %}
+
 {% block content %}
-<div class="page-head">
-    <a href="{% url 'product_list' %}">Back to products</a>
+<div class="page-head product-detail-head">
+    <a href="{% url 'product_list' %}">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        Back to products
+    </a>
     {% if can_mutate_catalog %}
-        <a class="button" href="{% url 'product_edit' product.name_id %}">Edit product</a>
+        <a class="button" href="{% url 'product_edit' product.name_id %}">
+            <i class="fa-solid fa-pen-to-square btn-icon" aria-hidden="true"></i>
+            Edit product
+        </a>
     {% endif %}
 </div>
 
-<article class="product-sheet">
-    <header class="product-sheet-head">
-        <div class="product-sheet-mark" aria-hidden="true">
-            <i class="fa-solid {{ mark_icon }}"></i>
+<article class="product-detail-card">
+    <div class="product-detail-layout">
+        <div class="product-detail-media">
+            <img
+                class="product-detail-image"
+                src="{{ product.image_url }}?v=2"
+                alt="{{ product.name }}"
+                data-product-image
+            >
+            {% if can_manage_product_images %}
+                <button
+                    type="button"
+                    class="product-detail-change-image"
+                    data-bs-toggle="modal"
+                    data-bs-target="#productImageModal"
+                >
+                    <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                    Change image
+                </button>
+            {% endif %}
         </div>
-        <div>
-            <h1>{{ product.name }}</h1>
-            <p class="product-sheet-category">Category: {{ product.category_name }}</p>
-            <span class="badge badge-count">{{ variant_count }} variant{{ variant_count|pluralize }}</span>
+
+        <div class="product-detail-info">
+            <div class="product-detail-title-row">
+                <h1>{{ product.name }}</h1>
+                {% include "includes/favorite_button.html" with favorite_type="product" favorite_id=product.id favorite_name=product.name is_favorite=product.is_favorite %}
+                {% if can_view_inactive_catalog %}
+                    {% if product.active %}
+                        <span class="badge badge-active">Active</span>
+                    {% else %}
+                        <span class="badge badge-inactive">Inactive</span>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <p class="product-detail-category">
+                <i class="fa-solid {{ mark_icon }}" aria-hidden="true"></i>
+                {{ product.category_name }}
+            </p>
+
+            {% if product.description %}
+                <p class="product-detail-description">{{ product.description }}</p>
+            {% endif %}
+
+            <dl class="product-detail-meta">
+                <div>
+                    <dt>Default unit</dt>
+                    <dd>{{ product.default_unit }}</dd>
+                </div>
+                <div>
+                    <dt>Measurement type</dt>
+                    <dd>{{ product.measurement_label }}</dd>
+                </div>
+                <div>
+                    <dt>Allowed units</dt>
+                    <dd>{{ product.allowed_units_label }}</dd>
+                </div>
+                <div>
+                    <dt>Variants</dt>
+                    <dd>{{ variant_count }} variant{{ variant_count|pluralize }}</dd>
+                </div>
+            </dl>
         </div>
-    </header>
+    </div>
+</article>
+
+<section class="product-variants-card" aria-labelledby="product-variants-title">
+    <div class="product-variants-card-head">
+        <h2 id="product-variants-title">Product Variants</h2>
+        {% if can_mutate_catalog %}
+            <a class="button" href="#add-variant">
+                <i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>
+                Add variant
+            </a>
+        {% endif %}
+    </div>
 
     {% if variants %}
-        <ul class="product-variants">
+        <ul class="product-variants-list">
             {% for variant in variants %}
-                <li class="product-variant {% if not variant.active %}is-inactive{% endif %}">
+                <li class="product-variant-row {% if not variant.active %}is-inactive{% endif %}">
                     <div class="product-variant-copy">
-                        <span class="product-variant-name">
-                            <i class="fa-solid {{ mark_icon }}" aria-hidden="true"></i>
-                            {{ variant.name }}
-                        </span>
-                        {% if variant.description %}
-                            <p class="product-variant-description">{{ variant.description }}</p>
-                        {% endif %}
+                        <img
+                            class="product-variant-thumb"
+                            src="{{ variant.image_url }}?v=2"
+                            alt=""
+                        >
+                        <div class="product-variant-copy-text">
+                            <span class="product-variant-name">{{ variant.name }}</span>
+                            {% if variant.description %}
+                                <p class="product-variant-description">{{ variant.description }}</p>
+                            {% endif %}
+                        </div>
                     </div>
                     <span class="product-variant-actions">
-                        {% if variant.active %}
-                            <span class="badge badge-active">Active</span>
-                        {% else %}
-                            <span class="badge badge-inactive">Inactive</span>
+                        {% if can_view_inactive_catalog %}
+                            {% if variant.active %}
+                                <span class="badge badge-active">Active</span>
+                            {% else %}
+                                <span class="badge badge-inactive">Inactive</span>
+                            {% endif %}
+                        {% endif %}
+                        {% if can_manage_product_images %}
+                            <button
+                                type="button"
+                                class="action-btn action-btn-image"
+                                data-bs-toggle="modal"
+                                data-bs-target="#variantImageModal"
+                                data-variant-image-open
+                                data-action-url="{% url 'product_variant_image_update' product.name_id variant.name_id %}"
+                                data-preview-url="{{ variant.preview_url }}?v=2"
+                                data-fallback-url="{{ variant.fallback_url }}?v=2"
+                                data-image-url-value="{{ variant.image_url_value }}"
+                                data-has-own-image="{% if variant.has_own_image %}1{% else %}0{% endif %}"
+                                data-variant-name="{{ variant.name }}"
+                                data-bs-title="Change image"
+                                aria-label="Change image for {{ variant.name }}"
+                            ><i class="fa-solid fa-camera" aria-hidden="true"></i></button>
                         {% endif %}
                         {% if can_mutate_catalog %}
                             <a
@@ -64,11 +163,20 @@
             {% endfor %}
         </ul>
     {% else %}
-        <p class="product-variant-empty">No variants yet.</p>
+        <div class="product-variants-empty">
+            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+            <p class="product-variants-empty-title">No variants yet</p>
+            <p class="product-variants-empty-copy">Add variants to represent different types of this product.</p>
+        </div>
     {% endif %}
 
     {% if can_mutate_catalog %}
-        <form method="post" action="{% url 'product_variant_create' product.name_id %}" class="product-sheet-add">
+        <form
+            id="add-variant"
+            method="post"
+            action="{% url 'product_variant_create' product.name_id %}"
+            class="product-variant-add {% if show_add_form or add_errors %}is-open{% endif %}"
+        >
             {% csrf_token %}
             {% if add_errors %}
                 <ul class="errors">
@@ -77,18 +185,264 @@
                     {% endfor %}
                 </ul>
             {% endif %}
-            <div class="product-sheet-add-row">
-                <label class="product-sheet-add-name">
+            <div class="product-variant-add-row">
+                <label>
                     <span class="visually-hidden">Variant name</span>
-                    <input type="text" name="name" value="{{ add_name }}" placeholder="Add new {{ product.name|lower }} variant" required>
+                    <input
+                        type="text"
+                        name="name"
+                        value="{{ add_name }}"
+                        placeholder="Add new {{ product.name|lower }} variant"
+                        required
+                    >
                 </label>
                 <button type="submit" class="button">Add</button>
             </div>
-            <label class="product-sheet-add-description">
+            <label>
                 <span class="visually-hidden">Description</span>
-                <input type="text" name="description" value="{{ add_description }}" placeholder="Optional description">
+                <input
+                    type="text"
+                    name="description"
+                    value="{{ add_description }}"
+                    placeholder="Optional description"
+                >
             </label>
         </form>
     {% endif %}
-</article>
+</section>
+
+{% if can_manage_product_images %}
+<div
+    class="modal fade"
+    id="productImageModal"
+    tabindex="-1"
+    aria-labelledby="productImageModalTitle"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content product-image-modal">
+            <form
+                method="post"
+                action="{% url 'product_image_update' product.name_id %}"
+                enctype="multipart/form-data"
+                data-product-image-form
+            >
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="productImageModalTitle">
+                        <i class="fa-regular fa-image" aria-hidden="true"></i>
+                        Product Image
+                    </h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="product-image-current">
+                        <span class="product-image-label">Current image</span>
+                        <img
+                            src="{{ image_field.preview_url }}?v=2"
+                            alt="Current {{ product.name }} image"
+                            data-product-image-preview
+                            data-fallback-url="{{ image_field.fallback_url }}?v=2"
+                        >
+                    </div>
+
+                    <fieldset class="product-image-source">
+                        <legend class="product-image-label">Image source</legend>
+                        <div class="product-image-source-options">
+                            <label class="product-image-source-option">
+                                <input
+                                    type="radio"
+                                    name="image_source"
+                                    value="upload"
+                                    checked
+                                    data-product-image-source
+                                >
+                                <span>Upload an image</span>
+                            </label>
+                            <label class="product-image-source-option">
+                                <input
+                                    type="radio"
+                                    name="image_source"
+                                    value="url"
+                                    data-product-image-source
+                                >
+                                <span>Use an image URL</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="product-image-panel is-active" data-product-image-panel="upload">
+                        <label class="product-image-dropzone" data-product-image-dropzone>
+                            <input
+                                type="file"
+                                name="image_file"
+                                accept="image/jpeg,image/png,image/webp,image/gif"
+                                class="visually-hidden"
+                                data-product-image-file
+                            >
+                            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                            <span class="product-image-dropzone-title">Choose an image or drag it here</span>
+                            <span class="product-image-dropzone-hint">JPG, PNG, WEBP — Max. 5 MB</span>
+                        </label>
+                    </div>
+
+                    <div class="product-image-panel" data-product-image-panel="url" hidden>
+                        <label class="product-image-url-field">
+                            <span class="product-image-label">Image URL</span>
+                            <input
+                                type="url"
+                                name="image_url"
+                                value="{{ image_field.image_url_value }}"
+                                placeholder="https://example.com/photo.jpg"
+                                data-product-image-url
+                            >
+                        </label>
+                    </div>
+
+                    <input type="checkbox" name="image_clear" value="on" class="visually-hidden" data-product-image-clear>
+                </div>
+                <div class="modal-footer product-image-modal-footer">
+                    {% if image_field.has_own_image %}
+                        <button
+                            type="submit"
+                            class="product-image-remove"
+                            data-product-image-remove
+                        >
+                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                            Remove image
+                        </button>
+                    {% else %}
+                        <span></span>
+                    {% endif %}
+                    <div class="product-image-modal-actions">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="button">Save image</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div
+    class="modal fade"
+    id="variantImageModal"
+    tabindex="-1"
+    aria-labelledby="variantImageModalTitle"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content product-image-modal">
+            <form
+                method="post"
+                action=""
+                enctype="multipart/form-data"
+                data-product-image-form
+                data-variant-image-form
+            >
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="variantImageModalTitle">
+                        <i class="fa-regular fa-image" aria-hidden="true"></i>
+                        Variant Image
+                    </h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="product-image-variant-name" data-variant-image-label></p>
+                    <div class="product-image-current">
+                        <span class="product-image-label">Current image</span>
+                        <img
+                            src="{{ product.image_url }}?v=2"
+                            alt=""
+                            data-product-image-preview
+                            data-fallback-url="{{ product.image_url }}?v=2"
+                        >
+                    </div>
+
+                    <fieldset class="product-image-source">
+                        <legend class="product-image-label">Image source</legend>
+                        <div class="product-image-source-options">
+                            <label class="product-image-source-option">
+                                <input
+                                    type="radio"
+                                    name="image_source"
+                                    value="upload"
+                                    checked
+                                    data-product-image-source
+                                >
+                                <span>Upload an image</span>
+                            </label>
+                            <label class="product-image-source-option">
+                                <input
+                                    type="radio"
+                                    name="image_source"
+                                    value="url"
+                                    data-product-image-source
+                                >
+                                <span>Use an image URL</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="product-image-panel is-active" data-product-image-panel="upload">
+                        <label class="product-image-dropzone" data-product-image-dropzone>
+                            <input
+                                type="file"
+                                name="image_file"
+                                accept="image/jpeg,image/png,image/webp,image/gif"
+                                class="visually-hidden"
+                                data-product-image-file
+                            >
+                            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                            <span class="product-image-dropzone-title">Choose an image or drag it here</span>
+                            <span class="product-image-dropzone-hint">JPG, PNG, WEBP — Max. 5 MB</span>
+                        </label>
+                    </div>
+
+                    <div class="product-image-panel" data-product-image-panel="url" hidden>
+                        <label class="product-image-url-field">
+                            <span class="product-image-label">Image URL</span>
+                            <input
+                                type="url"
+                                name="image_url"
+                                value=""
+                                placeholder="https://example.com/photo.jpg"
+                                data-product-image-url
+                            >
+                        </label>
+                    </div>
+
+                    <input type="checkbox" name="image_clear" value="on" class="visually-hidden" data-product-image-clear>
+                </div>
+                <div class="modal-footer product-image-modal-footer">
+                    <button
+                        type="submit"
+                        class="product-image-remove"
+                        data-product-image-remove
+                        hidden
+                    >
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                        Remove image
+                    </button>
+                    <span data-variant-image-remove-spacer></span>
+                    <div class="product-image-modal-actions">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="button">Save image</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% if not current_user %}
+    {% include "components/login_required_modal.html" with modal_title="Sign in to continue" modal_body="Favorites are saved to your account. Sign in or create an account to keep recipes and products." %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if can_manage_product_images %}
+<script src="{% static 'js/product-image-modal.js' %}?v=2"></script>
+{% endif %}
 {% endblock %}

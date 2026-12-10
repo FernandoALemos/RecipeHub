@@ -1,6 +1,23 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ kind_config.title }} — RecipeHub{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/categories.css' %}?v=6">
+<script>
+    (function () {
+        try {
+            var view = localStorage.getItem("recipehub.categoryView");
+            if (view === "list" || view === "grid") {
+                document.documentElement.setAttribute("data-category-view-pref", view);
+            }
+        } catch (error) {
+            document.documentElement.setAttribute("data-category-view-pref", "grid");
+        }
+    })();
+</script>
+{% endblock %}
 
 {% block content %}
 <nav class="subnav">
@@ -14,14 +31,21 @@
     </a>
 </nav>
 
-<div class="page-head">
-    <h1>{{ kind_config.title }}</h1>
+<div class="page-head category-page-head">
+    <div>
+        <h1>{{ kind_config.title }}</h1>
+        {% if kind_config.lede %}
+            <p class="lede category-lede">{{ kind_config.lede }}</p>
+        {% endif %}
+    </div>
     {% if can_manage_categories %}
-        <a class="button" href="{% url 'category_create' kind %}"><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Category</a>
+        <a class="button" href="{% url 'category_create' kind %}">
+            <i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Category
+        </a>
     {% endif %}
 </div>
 
-<form method="get" class="list-search" role="search">
+<form method="get" class="list-search category-search" role="search">
     {% if filters.status and filters.status != "all" %}
         <input type="hidden" name="status" value="{{ filters.status }}">
     {% endif %}
@@ -39,64 +63,104 @@
     <button type="submit" class="button list-search-submit">Search</button>
 </form>
 
-{% if status_filter_options %}
-    {% include "includes/filter_option_list.html" with heading="Status" options=status_filter_options visible_count=10 %}
-{% endif %}
+<div class="category-toolbar">
+    {% if status_filter_options %}
+        <div class="category-status-filters" role="group" aria-label="Status">
+            {% for option in status_filter_options %}
+                <a
+                    href="{{ option.url }}"
+                    class="category-status-chip {% if option.selected %}is-selected{% endif %}"
+                    {% if option.selected %}aria-current="true"{% endif %}
+                >{{ option.name }}</a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div></div>
+    {% endif %}
+
+    {% if categories %}
+        <div class="category-view-toggle" role="group" aria-label="View mode">
+            <button
+                type="button"
+                class="category-view-btn is-selected"
+                data-category-view-btn="grid"
+                aria-pressed="true"
+                aria-label="Grid view"
+                title="Grid view"
+            >
+                <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+            </button>
+            <button
+                type="button"
+                class="category-view-btn"
+                data-category-view-btn="list"
+                aria-pressed="false"
+                aria-label="List view"
+                title="List view"
+            >
+                <i class="fa-solid fa-list" aria-hidden="true"></i>
+            </button>
+        </div>
+    {% endif %}
+</div>
 
 {% if categories %}
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    {% if can_view_inactive_catalog %}
-                        <th>Status</th>
-                    {% endif %}
-                    {% if can_manage_categories %}
-                        <th>Actions</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for category in categories %}
-                    <tr {% if not category.active %}class="is-inactive"{% endif %}>
-                        <td>
-                            <strong>{{ category.name }}</strong>
-                            {% if category.description %}
-                                <div class="meta">{{ category.description }}</div>
-                            {% endif %}
-                        </td>
-                        {% if can_view_inactive_catalog %}
-                            <td>
+    <div class="category-results" data-category-results>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 category-card-grid">
+            {% for category in categories %}
+                <div class="col">
+                    <article class="card category-card h-100 {% if not category.active %}is-inactive{% endif %}">
+                        <a
+                            href="{{ category.target_url }}"
+                            class="category-card-main"
+                            aria-label="View {{ category.name }} {{ kind_config.count_plural }}"
+                        >
+                            <img
+                                src="{{ category.card_image_url }}?v=1"
+                                class="card-img-top category-card-image"
+                                alt=""
+                            >
+                            <div class="card-body">
+                                <h2 class="h5 card-title mb-2">{{ category.name }}</h2>
+                                {% if category.description %}
+                                    <p class="card-text text-body-secondary">{{ category.description }}</p>
+                                {% endif %}
+                                <p class="category-card-count mb-0">{{ category.item_count_label }}</p>
+                            </div>
+                        </a>
+                        <div class="card-footer category-card-footer">
+                            {% if can_view_inactive_catalog %}
                                 {% if category.active %}
                                     <span class="badge badge-active">Active</span>
                                 {% else %}
                                     <span class="badge badge-inactive">Inactive</span>
                                 {% endif %}
-                            </td>
-                        {% endif %}
-                        {% if can_manage_categories %}
-                            <td class="actions">
-                                <a
-                                    class="action-btn action-btn-edit"
-                                    href="{% url 'category_edit' kind category.name_id %}"
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="top"
-                                    data-bs-title="Edit"
-                                    aria-label="Edit {{ category.name }}"
-                                ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
-                                {% url 'category_set_active' kind category.name_id as active_url %}
-                                {% if category.active %}
-                                    {% include "includes/confirm_active_button.html" with action_url=active_url active_value="0" verb="Suspend" item_name=category.name record_label="category" icon="fa-ban" variant="suspend" %}
-                                {% else %}
-                                    {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=category.name record_label="category" icon="fa-rotate-left" variant="reactivate" %}
-                                {% endif %}
-                            </td>
-                        {% endif %}
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                            {% else %}
+                                <span></span>
+                            {% endif %}
+                            {% if can_manage_categories %}
+                                <div class="category-card-actions">
+                                    <a
+                                        class="action-btn action-btn-edit"
+                                        href="{% url 'category_edit' kind category.name_id %}"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        data-bs-title="Edit"
+                                        aria-label="Edit {{ category.name }}"
+                                    ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                                    {% url 'category_set_active' kind category.name_id as active_url %}
+                                    {% if category.active %}
+                                        {% include "includes/confirm_active_button.html" with action_url=active_url active_value="0" verb="Suspend" item_name=category.name record_label="category" icon="fa-ban" variant="suspend" %}
+                                    {% else %}
+                                        {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=category.name record_label="category" icon="fa-rotate-left" variant="reactivate" %}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
     </div>
     {% include "includes/pagination.html" %}
 {% elif filters_active %}
@@ -104,4 +168,8 @@
 {% else %}
     <p>No categories yet.</p>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/categories-view.js' %}?v=1"></script>
 {% endblock %}

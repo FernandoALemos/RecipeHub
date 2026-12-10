@@ -1,0 +1,334 @@
+.meal-plan-detail-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.meal-plan-detail-nav > a:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.meal-plan-detail-nav > a:first-child:hover {
+    color: var(--ink);
+}
+
+.meal-plan-detail-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.meal-plan-detail-head h1 {
+    margin: 0 0 0.4rem;
+}
+
+.meal-plan-detail-period,
+.meal-plan-detail-count {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+}
+
+.meal-plan-detail-side {
+    display: grid;
+    justify-items: end;
+    gap: 0.65rem;
+}
+
+.meal-plan-generate {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.meal-calendar-head h2 {
+    margin: 0 0 0.85rem;
+}
+
+.meal-week-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.55rem;
+}
+
+.meal-calendar .meal-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(11.25rem, 1fr));
+    gap: 0.75rem;
+    align-items: stretch;
+    min-width: 84rem;
+}
+
+.meal-calendar .meal-day {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+    min-height: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.meal-day-head {
+    text-align: center;
+}
+
+.meal-calendar .meal-day h3 {
+    margin: 0;
+    font-size: 0.98rem;
+}
+
+.meal-calendar .meal-day-date {
+    margin: 0.1rem 0 0;
+}
+
+.meal-calendar .meal-card {
+    position: relative;
+    display: grid;
+    gap: 0;
+    overflow: hidden;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+}
+
+.meal-card-image {
+    display: block;
+    width: 100%;
+    height: 5.4rem;
+    object-fit: cover;
+    background: var(--surface);
+}
+
+.meal-card-body {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.55rem 0.65rem 0.6rem;
+}
+
+.meal-card-type {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+}
+
+.meal-calendar .meal-slot-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.meal-card-accent {
+    width: 1.7rem;
+    height: 0.22rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.9;
+}
+
+.meal-card.is-breakfast .meal-slot-label,
+.meal-card.is-breakfast .meal-card-accent {
+    color: #d4a017;
+}
+
+.meal-card.is-lunch .meal-slot-label,
+.meal-card.is-lunch .meal-card-accent {
+    color: #3dba6a;
+}
+
+.meal-card.is-snack .meal-slot-label,
+.meal-card.is-snack .meal-card-accent {
+    color: #a78bfa;
+}
+
+.meal-card.is-dinner .meal-slot-label,
+.meal-card.is-dinner .meal-card-accent {
+    color: #6ea8fe;
+}
+
+.meal-calendar .meal-card-title {
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+
+.meal-calendar a.meal-card-title:hover {
+    color: var(--accent);
+}
+
+.meal-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+}
+
+.meal-calendar .meal-card .meta {
+    margin: 0;
+}
+
+.meal-calendar .meal-card-remove {
+    position: static;
+    margin: 0;
+}
+
+.meal-day-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    padding: 1.4rem 0.4rem 0.6rem;
+    color: var(--muted);
+    text-align: center;
+}
+
+.meal-day-empty i {
+    font-size: 1.15rem;
+}
+
+.meal-day-empty p {
+    margin: 0;
+    max-width: 7rem;
+    line-height: 1.25;
+}
+
+.meal-calendar .meal-add {
+    width: 100%;
+    margin-top: auto;
+    text-align: center;
+    border-style: dashed;
+}
+
+.meal-add-form .modal-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.meal-add-day-field {
+    position: relative;
+    display: block;
+}
+
+.meal-add-day-field i {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.meal-add-form .meal-add-day-field input {
+    padding-left: 2.2rem;
+}
+
+.meal-recipe-options {
+    max-height: 16.5rem;
+    padding: 0.4rem;
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.meal-add-form label.meal-recipe-option {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.meal-recipe-option:hover,
+.meal-recipe-option:has(input:checked),
+[data-recipe-option].is-selected .meal-recipe-option {
+    background: var(--card);
+}
+
+.meal-recipe-thumb {
+    width: 3rem;
+    height: 3rem;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--card);
+}
+
+.meal-recipe-copy {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+}
+
+.meal-recipe-name {
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.meal-recipe-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 400;
+}
+
+.meal-recipe-option input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+}
+
+.meal-recipe-selection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.meal-recipe-clear {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.meal-add-submit {
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+}
+
+@media (max-width: 40rem) {
+    .meal-plan-detail-head {
+        flex-direction: column;
+    }
+
+    .meal-plan-detail-side {
+        justify-items: start;
+    }
+}

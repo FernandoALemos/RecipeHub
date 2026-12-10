@@ -3,10 +3,22 @@
 
 {% block title %}{{ heading }} — RecipeHub{% endblock %}
 
+{% block main_class %}meal-plan-form-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/meal-plan-form.css' %}?v=2">
+{% endblock %}
+
 {% block content %}
-<div class="page-head">
-    <h1>{{ heading }}</h1>
-    <a href="{% url 'meal_plan_list' %}">Back to list</a>
+<div class="page-head meal-plan-form-head">
+    <div>
+        <h1>{{ heading }}</h1>
+        <p class="meal-plan-form-lede">{{ form_lede }}</p>
+    </div>
+    <a class="meal-plan-form-back" href="{% url 'meal_plan_list' %}">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        Back to plans
+    </a>
 </div>
 
 {% if errors %}
@@ -17,22 +29,69 @@
     </ul>
 {% endif %}
 
-<form method="post" class="form">
-    {% csrf_token %}
-    <label>
-        Name
-        <input type="text" name="name" value="{{ form.name }}" maxlength="80" required>
-    </label>
-    <label>
-        Week starts
-        <input type="date" name="start_date" value="{{ form.start_date }}" data-week-start required>
-        <p class="meal-week-summary" id="weekSummary" data-week-summary aria-live="polite">{{ week_summary }}</p>
-        <span class="hint">Your plan covers Monday through Sunday. Selecting another day automatically adjusts the date to Monday.</span>
-    </label>
-    <button type="submit">{{ submit_label }}</button>
-</form>
+<div class="meal-plan-form-layout">
+    <form method="post" class="form meal-plan-form-card">
+        {% csrf_token %}
+        <h2>
+            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+            Plan details
+        </h2>
+        <label>
+            Plan name
+            <input type="text" name="name" value="{{ form.name }}" maxlength="80" required>
+        </label>
+        <label>
+            Week starts
+            <input type="date" name="start_date" value="{{ form.start_date }}" data-week-start required>
+            <span class="hint">Your plan covers Monday through Sunday. Selecting another day automatically adjusts the date to Monday.</span>
+        </label>
+        <section class="meal-plan-week-preview" aria-labelledby="selectedWeekTitle">
+            <h3 id="selectedWeekTitle">Selected week</h3>
+            <p class="meal-plan-week-range" data-week-range>{{ week_range }}</p>
+            <p class="meal-week-summary visually-hidden" id="weekSummary" data-week-summary aria-live="polite">{{ week_summary }}</p>
+            <ol class="meal-plan-week-days" data-week-days>
+                {% for day in week_days %}
+                    <li>
+                        <span>{{ day.letter }}</span>
+                        <strong>{{ day.day }}</strong>
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+        <button type="submit">
+            {% if not is_edit %}<i class="fa-solid fa-plus" aria-hidden="true"></i>{% endif %}
+            {{ submit_label }}
+        </button>
+    </form>
+
+    <aside class="meal-plan-form-aside">
+        <img src="{% static 'images/meal_plans/meal_prep.webp' %}" alt="Prepared meals arranged for the week">
+        <div class="meal-plan-form-aside-copy">
+            <h2>Plan ahead, eat better.</h2>
+            <p>Make your week easier by organizing your favorite recipes in one place.</p>
+            <ul>
+                <li>
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    Organize your weekly meals
+                </li>
+                <li>
+                    <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                    Choose recipes and servings
+                </li>
+                <li>
+                    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                    Generate your shopping list
+                </li>
+            </ul>
+            <p class="meal-plan-form-note">
+                <i class="fa-regular fa-circle-info" aria-hidden="true"></i>
+                You can add and modify meals after creating your plan.
+            </p>
+        </div>
+    </aside>
+</div>
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'meal_plans/week_preview.js' %}?v=1"></script>
+<script src="{% static 'meal_plans/week_preview.js' %}?v=2"></script>
 {% endblock %}

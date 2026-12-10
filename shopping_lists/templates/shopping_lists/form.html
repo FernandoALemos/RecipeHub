@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ heading }} — RecipeHub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>{{ heading }}</h1>
+    <a href="{% url 'shopping_list_list' %}">Back to list</a>
+</div>
+
+{% if errors %}
+    <ul class="errors">
+        {% for error in errors %}
+            <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post" class="form" id="shopping-list-create-form">
+    {% csrf_token %}
+    <fieldset class="shop-source-fieldset">
+        <legend>How do you want to create it?</legend>
+        <label class="shop-source-option">
+            <input
+                type="radio"
+                name="source"
+                value="{{ source_manual }}"
+                {% if form.source != source_meal_plan %}checked{% endif %}
+                data-shop-source
+            >
+            <span>
+                <strong>Manual shopping list</strong>
+                <span class="meta">Start empty and add products later.</span>
+            </span>
+        </label>
+        <label class="shop-source-option">
+            <input
+                type="radio"
+                name="source"
+                value="{{ source_meal_plan }}"
+                {% if form.source == source_meal_plan %}checked{% endif %}
+                data-shop-source
+                {% if not plans %}disabled{% endif %}
+            >
+            <span>
+                <strong>Generate from Meal Plan</strong>
+                <span class="meta">Pull ingredients from every day of a weekly plan.</span>
+            </span>
+        </label>
+        {% if not plans %}
+            <p class="hint">You need a meal plan first before you can generate a list.</p>
+        {% endif %}
+    </fieldset>
+
+    <label data-shop-plan-field {% if form.source != source_meal_plan %}hidden{% endif %}>
+        Meal plan
+        <select name="meal_plan_id" id="shop-meal-plan">
+            <option value="">Choose a meal plan</option>
+            {% for plan in plans %}
+                <option
+                    value="{{ plan.id }}"
+                    data-suggested-name="{{ plan.name }} groceries"
+                    {% if form.meal_plan_id == plan.id %}selected{% endif %}
+                >{{ plan.name }} — {{ plan.range_label }} ({{ plan.meal_label }})</option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <label>
+        Name
+        <input type="text" name="name" id="shop-list-name" value="{{ form.name }}" maxlength="80" required>
+    </label>
+    <p class="hint" data-shop-manual-hint {% if form.source == source_meal_plan %}hidden{% endif %}>
+        You can add products after the list is created.
+    </p>
+    <p class="hint" data-shop-plan-hint {% if form.source != source_meal_plan %}hidden{% endif %}>
+        Ingredients from Monday through Sunday are combined. Compatible units such as g/kg are merged.
+    </p>
+    <button type="submit" class="button">{{ submit_label }}</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const form = document.getElementById("shopping-list-create-form");
+    if (!form) return;
+    const radios = form.querySelectorAll("[data-shop-source]");
+    const planField = form.querySelector("[data-shop-plan-field]");
+    const planSelect = form.querySelector("#shop-meal-plan");
+    const nameInput = form.querySelector("#shop-list-name");
+    const manualHint = form.querySelector("[data-shop-manual-hint]");
+    const planHint = form.querySelector("[data-shop-plan-hint]");
+    const mealPlanValue = "{{ source_meal_plan }}";
+
+    function selectedSource() {
+        const checked = form.querySelector("[data-shop-source]:checked");
+        return checked ? checked.value : "";
+    }
+
+    function sync() {
+        const fromPlan = selectedSource() === mealPlanValue;
+        if (planField) planField.hidden = !fromPlan;
+        if (manualHint) manualHint.hidden = fromPlan;
+        if (planHint) planHint.hidden = !fromPlan;
+        if (fromPlan && planSelect && planSelect.selectedOptions.length) {
+            const option = planSelect.selectedOptions[0];
+            const suggested = option.getAttribute("data-suggested-name");
+            if (suggested && nameInput && (!nameInput.value || nameInput.dataset.auto === "1")) {
+                nameInput.value = suggested;
+                nameInput.dataset.auto = "1";
+            }
+        }
+    }
+
+    radios.forEach((radio) => radio.addEventListener("change", sync));
+    if (planSelect) {
+        planSelect.addEventListener("change", () => {
+            if (nameInput) nameInput.dataset.auto = "1";
+            sync();
+        });
+    }
+    if (nameInput) {
+        nameInput.addEventListener("input", () => {
+            nameInput.dataset.auto = "0";
+        });
+    }
+    sync();
+})();
+</script>
+{% endblock %}

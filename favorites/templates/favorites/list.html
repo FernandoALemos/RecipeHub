@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Favorites — RecipeHub{% endblock %}
+
+{% block main_class %}favorites-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/favorites.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<header class="favorites-head">
+    <h1>
+        <i class="fa-regular fa-heart" aria-hidden="true"></i>
+        Your Favorites
+    </h1>
+    <p>Keep your favorite recipes and ingredients in one place.</p>
+</header>
+
+<nav class="favorites-tabs" aria-label="Favorite types">
+    <a
+        href="{% url 'favorite_list' %}"
+        class="favorites-tab{% if tab == 'recipes' %} is-selected{% endif %}"
+        {% if tab == 'recipes' %}aria-current="page"{% endif %}
+    >Recipes</a>
+    <a
+        href="{% url 'favorite_list' %}?tab=products"
+        class="favorites-tab{% if tab == 'products' %} is-selected{% endif %}"
+        {% if tab == 'products' %}aria-current="page"{% endif %}
+    >Products</a>
+</nav>
+
+{% if tab == "recipes" %}
+    {% if recipes %}
+        <div class="favorites-grid" data-favorites-grid>
+            {% for recipe in recipes %}
+                <article class="favorite-card" data-favorite-card>
+                    <a href="{% url 'recipe_detail' recipe.name_id %}" class="favorite-card-main">
+                        <img src="{{ recipe.image_url }}?v=1" alt="">
+                        <div class="favorite-card-body">
+                            <h2>{{ recipe.name }}</h2>
+                            <p class="favorite-card-meta">
+                                <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                                {{ recipe.time_label }} · {{ recipe.difficulty_label }}
+                            </p>
+                            <p class="favorite-card-foot">
+                                <span>{{ recipe.servings_label }}</span>
+                            </p>
+                        </div>
+                    </a>
+                    <button
+                        type="button"
+                        class="favorite-btn is-favorite"
+                        data-favorite-toggle
+                        data-favorite-type="recipe"
+                        data-favorite-id="{{ recipe.id }}"
+                        data-favorite-auth="1"
+                        data-favorite-remove-card="1"
+                        aria-pressed="true"
+                        aria-label="Remove {{ recipe.name }} from favorites"
+                    >
+                        <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                    </button>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="meta">No favorite recipes yet.</p>
+    {% endif %}
+{% else %}
+    {% if products %}
+        <div class="favorites-grid" data-favorites-grid>
+            {% for product in products %}
+                <article class="favorite-card" data-favorite-card>
+                    <a href="{% url 'product_detail' product.name_id %}" class="favorite-card-main">
+                        <img src="{{ product.image_url }}?v=2" alt="">
+                        <div class="favorite-card-body">
+                            <h2>{{ product.name }}</h2>
+                            <p class="favorite-card-meta">{{ product.category_name }}</p>
+                        </div>
+                    </a>
+                    <button
+                        type="button"
+                        class="favorite-btn is-favorite"
+                        data-favorite-toggle
+                        data-favorite-type="product"
+                        data-favorite-id="{{ product.id }}"
+                        data-favorite-auth="1"
+                        data-favorite-remove-card="1"
+                        aria-pressed="true"
+                        aria-label="Remove {{ product.name }} from favorites"
+                    >
+                        <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                    </button>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="meta">No favorite products yet.</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

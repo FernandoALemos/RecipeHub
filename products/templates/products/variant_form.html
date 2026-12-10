@@ -26,6 +26,9 @@
         Description
         <textarea name="description" rows="3">{{ form.description }}</textarea>
     </label>
+    {% if can_manage_product_images %}
+        <p class="hint">Variant photos are managed from the product detail page via the camera action.</p>
+    {% endif %}
     {% if can_manage_active %}
         <label class="check">
             <input type="checkbox" name="active" {% if form.active %}checked{% endif %}>

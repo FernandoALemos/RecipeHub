@@ -225,3 +225,12 @@ __pycache__/
 mongod.pid
 .mongo-data/
 data/users.json
+
+# User-uploaded media; seed category photos under media/product_categories stay tracked.
+media/*
+!media/product_categories/
+!media/product_categories/**
+!media/recipe_categories/
+!media/recipe_categories/.gitkeep
+!media/products/
+!media/products/**

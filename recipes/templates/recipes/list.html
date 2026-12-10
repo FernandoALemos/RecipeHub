@@ -3,15 +3,26 @@
 
 {% block title %}Recipes — RecipeHub{% endblock %}
 
+{% block main_class %}recipe-list-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/recipes-list.css' %}?v=1">
+{% endblock %}
+
 {% block content %}
-<div class="page-head">
-    <h1>Recipes</h1>
+<div class="page-head recipe-list-head">
+    <div>
+        <h1>Recipes</h1>
+        <p class="lede recipe-list-lede">Discover recipes, explore new flavors and plan your next meal.</p>
+    </div>
     {% if can_mutate_catalog %}
-        <a class="button" href="{% url 'recipe_create' %}"><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Recipe</a>
+        <a class="button" href="{% url 'recipe_create' %}">
+            <i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Recipe
+        </a>
     {% endif %}
 </div>
 
-<form method="get" class="list-search" role="search">
+<form method="get" class="list-search recipe-list-search" role="search">
     {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
     {% if filters.difficulty %}<input type="hidden" name="difficulty" value="{{ filters.difficulty }}">{% endif %}
     {% for tag_id in filters.tag %}
@@ -77,85 +88,127 @@
     </aside>
 
     <section class="list-results">
-        <div class="list-results-head">
-            <p class="list-results-count">
-                {% if pagination %}
-                    {{ pagination.total }} recipe{{ pagination.total|pluralize }}
-                {% else %}
-                    {{ recipes|length }} recipe{{ recipes|length|pluralize }}
-                {% endif %}
-            </p>
-            {% include "includes/active_filter_chips.html" %}
+        <div class="list-results-head recipe-list-results-head">
+            <div class="recipe-list-results-meta">
+                <p class="list-results-count">
+                    {% if pagination %}
+                        {{ pagination.total }} recipe{{ pagination.total|pluralize }}
+                    {% else %}
+                        {{ recipes|length }} recipe{{ recipes|length|pluralize }}
+                    {% endif %}
+                </p>
+                {% include "includes/active_filter_chips.html" %}
+            </div>
+            {% if recipes %}
+                <div class="recipe-view-toggle" role="group" aria-label="View mode">
+                    <button
+                        type="button"
+                        class="recipe-view-btn is-selected"
+                        data-recipe-view-btn="grid"
+                        aria-pressed="true"
+                        aria-label="Grid view"
+                        title="Grid view"
+                    >
+                        <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+                    </button>
+                    <button
+                        type="button"
+                        class="recipe-view-btn"
+                        data-recipe-view-btn="list"
+                        aria-pressed="false"
+                        aria-label="List view"
+                        title="List view"
+                    >
+                        <i class="fa-solid fa-list" aria-hidden="true"></i>
+                    </button>
+                </div>
+            {% endif %}
         </div>
 
         {% if recipes %}
-            <div class="table-wrap">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Categories</th>
-                            <th>Servings</th>
-                            <th>Difficulty</th>
-                            {% if can_view_inactive_catalog %}
-                                <th>Status</th>
-                            {% endif %}
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for recipe in recipes %}
-                            <tr {% if not recipe.active %}class="is-inactive"{% endif %}>
-                                <td>
-                                    <strong>{{ recipe.name }}</strong>
-                                    {% if recipe.description %}
-                                        <div class="meta">{{ recipe.description }}</div>
-                                    {% endif %}
-                                </td>
-                                <td>{{ recipe.category_names }}</td>
-                                <td>{{ recipe.servings }}</td>
-                                <td>{{ recipe.difficulty }}</td>
+            <div class="recipe-results" data-recipe-results>
+                <div class="recipes-grid" data-recipes-layout>
+                    {% for recipe in recipes %}
+                        <article
+                            class="recipe-grid-card {% if not recipe.active %}is-inactive{% endif %}"
+                            data-recipe-card
+                        >
+                            <a
+                                href="{% url 'recipe_detail' recipe.name_id %}"
+                                class="recipe-grid-card-main"
+                                data-recipe-main
+                                aria-label="View {{ recipe.name }}"
+                            >
+                                <img
+                                    src="{{ recipe.image_url }}?v=1"
+                                    class="recipe-grid-image"
+                                    data-recipe-image
+                                    alt=""
+                                >
+                                <div class="recipe-grid-body" data-recipe-body>
+                                    <h2 class="recipe-grid-title" data-recipe-title>{{ recipe.name }}</h2>
+                                    <p class="recipe-grid-category" data-recipe-category>{{ recipe.primary_category }}</p>
+                                    <ul class="recipe-grid-meta" data-recipe-meta>
+                                        <li>
+                                            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                                            <span>{{ recipe.time_label }}</span>
+                                        </li>
+                                        <li>
+                                            <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+                                            <span>{{ recipe.servings_label }}</span>
+                                        </li>
+                                        <li>
+                                            <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                                            <span>{{ recipe.difficulty_label }}</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </a>
+                            <div class="recipe-grid-footer" data-recipe-footer>
+                                {% include "includes/favorite_button.html" with favorite_type="recipe" favorite_id=recipe.id favorite_name=recipe.name is_favorite=recipe.is_favorite %}
                                 {% if can_view_inactive_catalog %}
-                                    <td>
-                                        {% if recipe.active %}
-                                            <span class="badge badge-active">Active</span>
-                                        {% else %}
-                                            <span class="badge badge-inactive">Inactive</span>
-                                        {% endif %}
-                                    </td>
+                                    {% if recipe.active %}
+                                        <span class="badge badge-active">Active</span>
+                                    {% else %}
+                                        <span class="badge badge-inactive">Inactive</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span></span>
                                 {% endif %}
-                                <td class="actions">
-                                    <a
-                                        class="action-btn action-btn-view"
-                                        href="{% url 'recipe_detail' recipe.name_id %}"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        data-bs-title="View"
-                                        aria-label="View {{ recipe.name }}"
-                                    ><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
-                                    {% if can_mutate_catalog %}
+                                {% if can_mutate_catalog or can_manage_active %}
+                                    <div class="recipe-grid-actions" data-recipe-actions>
                                         <a
-                                            class="action-btn action-btn-edit"
-                                            href="{% url 'recipe_edit' recipe.name_id %}"
+                                            class="action-btn action-btn-view"
+                                            href="{% url 'recipe_detail' recipe.name_id %}"
                                             data-bs-toggle="tooltip"
                                             data-bs-placement="top"
-                                            data-bs-title="Edit"
-                                            aria-label="Edit {{ recipe.name }}"
-                                        ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
-                                    {% endif %}
-                                    {% if can_manage_active %}
-                                        {% url 'recipe_set_active' recipe.name_id as active_url %}
-                                        {% if recipe.active %}
-                                            {% include "includes/confirm_active_button.html" with action_url=active_url active_value="0" verb="Suspend" item_name=recipe.name record_label="recipe" icon="fa-ban" variant="suspend" %}
-                                        {% else %}
-                                            {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=recipe.name record_label="recipe" icon="fa-rotate-left" variant="reactivate" %}
+                                            data-bs-title="View"
+                                            aria-label="View {{ recipe.name }}"
+                                        ><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
+                                        {% if can_mutate_catalog %}
+                                            <a
+                                                class="action-btn action-btn-edit"
+                                                href="{% url 'recipe_edit' recipe.name_id %}"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                data-bs-title="Edit"
+                                                aria-label="Edit {{ recipe.name }}"
+                                            ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
                                         {% endif %}
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                                        {% if can_manage_active %}
+                                            {% url 'recipe_set_active' recipe.name_id as active_url %}
+                                            {% if recipe.active %}
+                                                {% include "includes/confirm_active_button.html" with action_url=active_url active_value="0" verb="Suspend" item_name=recipe.name record_label="recipe" icon="fa-ban" variant="suspend" %}
+                                            {% else %}
+                                                {% include "includes/confirm_active_button.html" with action_url=active_url active_value="1" verb="Reactivate" item_name=recipe.name record_label="recipe" icon="fa-rotate-left" variant="reactivate" %}
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
             </div>
             {% include "includes/pagination.html" %}
         {% elif filters_active %}
@@ -170,8 +223,12 @@
 {% include "includes/filter_options_modal.html" with modal_id="recipeCategoriesFilterModal" title="Recipe Categories" groups=category_modal_groups param_key="category" multi=False nav_script_id="recipe-filter-nav" %}
 {% include "includes/filter_options_modal.html" with modal_id="ingredientsFilterModal" title="Ingredients" groups=ingredient_modal_groups param_key="ingredients" multi=True nav_script_id="recipe-filter-nav" %}
 {% include "includes/filter_options_modal.html" with modal_id="tagsFilterModal" title="Tags" groups=tag_modal_groups param_key="tag" multi=True nav_script_id="recipe-filter-nav" %}
+{% if not current_user %}
+    {% include "components/login_required_modal.html" with modal_title="Sign in to continue" modal_body="Favorites are saved to your account. Sign in or create an account to keep recipes and products." %}
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script src="{% static 'core/filter_modal.js' %}?v=2"></script>
+<script src="{% static 'js/recipes-view.js' %}?v=1"></script>
 {% endblock %}

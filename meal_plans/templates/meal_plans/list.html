@@ -1,9 +1,16 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Meal Plans — RecipeHub{% endblock %}
 
+{% block main_class %}meal-plans-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/meal-plans-list.css' %}?v=3">
+{% endblock %}
+
 {% block content %}
-<div class="page-head">
+<div class="page-head meal-plans-head">
     <h1>Meal Plans</h1>
     {% if show_login_prompt %}
         <button
@@ -22,51 +29,160 @@
     {% endif %}
 </div>
 
+<section class="meal-plans-hero" aria-label="Meal planning overview">
+    <div class="meal-plans-hero-photos">
+        <figure>
+            <img
+                class="meal-plans-hero-image"
+                src="{% static 'images/meal_plans/meal_prep.webp' %}?v=1"
+                alt="Prepared meals for the whole week"
+            >
+            <figcaption>Meals prepared for the whole week.</figcaption>
+        </figure>
+        <figure>
+            <img
+                class="meal-plans-hero-image"
+                src="{% static 'images/meal_plans/weekly_planning.webp' %}?v=1"
+                alt="Weekly planning with fresh ingredients"
+            >
+            <figcaption>Weekly planning and fresh ingredients.</figcaption>
+        </figure>
+    </div>
+    <div class="meal-plans-hero-copy">
+        <h2>Plan your week. Eat better.</h2>
+        <p>Organize your meals, discover recipes and simplify your grocery shopping.</p>
+    </div>
+</section>
+
 {% if show_login_prompt %}
     <p class="lede">A sample week of meals. Nothing here is private. Saving a plan asks you to sign in.</p>
 {% else %}
-    <p class="lede">Organize your weekly meals, manage recipes and plan your shopping lists.</p>
-    <section aria-label="Your Meal Plans">
+    <section class="meal-plans-stats" aria-label="Meal plan summary">
+        <article class="meal-plans-stat">
+            <span class="meal-plans-stat-icon is-total" aria-hidden="true">
+                <i class="fa-regular fa-calendar"></i>
+            </span>
+            <strong>{{ plan_stats.total }}</strong>
+            <span>Total plans</span>
+        </article>
+        <article class="meal-plans-stat">
+            <span class="meal-plans-stat-icon is-active" aria-hidden="true">
+                <i class="fa-regular fa-calendar-check"></i>
+            </span>
+            <strong>{{ plan_stats.active }}</strong>
+            <span>Active plans</span>
+        </article>
+        <article class="meal-plans-stat">
+            <span class="meal-plans-stat-icon is-meals" aria-hidden="true">
+                <i class="fa-solid fa-utensils"></i>
+            </span>
+            <strong>{{ plan_stats.meals }}</strong>
+            <span>Planned meals</span>
+        </article>
+    </section>
+
+    <section class="meal-plans-board" aria-label="Your Meal Plans">
         <h2>Your Meal Plans</h2>
-        <p class="meta">Manage your weekly meal schedules</p>
+        <nav class="meal-plans-filters" aria-label="Filter meal plans">
+            <a
+                href="{% url 'meal_plan_list' %}"
+                class="meal-plans-filter{% if status_filter == 'all' %} is-selected{% endif %}"
+                {% if status_filter == 'all' %}aria-current="page"{% endif %}
+            >All plans</a>
+            <a
+                href="{% url 'meal_plan_list' %}?status=active"
+                class="meal-plans-filter{% if status_filter == 'active' %} is-selected{% endif %}"
+                {% if status_filter == 'active' %}aria-current="page"{% endif %}
+            >Active</a>
+            <a
+                href="{% url 'meal_plan_list' %}?status=archived"
+                class="meal-plans-filter{% if status_filter == 'archived' %} is-selected{% endif %}"
+                {% if status_filter == 'archived' %}aria-current="page"{% endif %}
+            >Archived</a>
+        </nav>
+
         {% if plans %}
             <ul class="meal-plan-list">
                 {% for plan in plans %}
                     <li class="meal-plan-card">
-                        <div>
-                            <h3>{{ plan.name }}</h3>
-                            <p class="meta">{{ plan.range_label }}</p>
+                        <div class="meal-plan-card-top">
+                            <div class="meal-plan-card-identity">
+                                <span class="meal-plan-card-icon" aria-hidden="true">
+                                    <i class="fa-regular fa-calendar"></i>
+                                </span>
+                                <div>
+                                    <h3>{{ plan.name }}</h3>
+                                    <p class="meta">{{ plan.range_label }}</p>
+                                </div>
+                            </div>
                             <span class="badge {% if plan.status == 'active' %}badge-active{% else %}badge-inactive{% endif %}">{{ plan.status_label }}</span>
-                            <p class="meta">{{ plan.meal_label }}</p>
                         </div>
-                        <div class="actions">
-                            <a
-                                class="action-btn action-btn-view"
-                                href="{% url 'meal_plan_detail' plan.id %}"
-                                data-bs-toggle="tooltip"
-                                data-bs-placement="top"
-                                data-bs-title="View"
-                                aria-label="View {{ plan.name }}"
-                            ><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
-                            <a
-                                class="action-btn action-btn-edit"
-                                href="{% url 'meal_plan_edit' plan.id %}"
-                                data-bs-toggle="tooltip"
-                                data-bs-placement="top"
-                                data-bs-title="Edit"
-                                aria-label="Edit {{ plan.name }}"
-                            ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
-                            {% if plan.status == 'active' %}
-                                {% url 'meal_plan_archive' plan.id as archive_url %}
-                                {% include "includes/confirm_active_button.html" with action_url=archive_url active_value="0" verb="Archive" item_name=plan.name record_label="meal plan" icon="fa-box-archive" variant="suspend" %}
-                            {% else %}
-                                {% url 'meal_plan_reactivate' plan.id as reactivate_url %}
-                                {% include "includes/confirm_active_button.html" with action_url=reactivate_url active_value="1" verb="Reactivate" item_name=plan.name record_label="meal plan" icon="fa-rotate-left" variant="reactivate" %}
-                            {% endif %}
+
+                        <div class="meal-plan-card-meta">
+                            <span>
+                                <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                                {{ plan.meal_label }}
+                            </span>
+                            <span>
+                                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                                {{ plan.day_count|default:7 }} days
+                            </span>
+                        </div>
+
+                        <ol class="meal-plan-week" aria-label="Meals by day for {{ plan.name }}">
+                            {% for day in plan.week_days %}
+                                <li class="meal-plan-day{% if day.has_meals %} has-meals{% endif %}">
+                                    <span class="meal-plan-day-name">{{ day.short }}</span>
+                                    {% if day.has_meals %}
+                                        <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                                        <span class="visually-hidden">{{ day.meal_count }} meals on {{ day.name }}</span>
+                                    {% else %}
+                                        <span class="meal-plan-day-empty" aria-hidden="true">–</span>
+                                        <span class="visually-hidden">No meals on {{ day.name }}</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ol>
+
+                        <div class="meal-plan-card-foot">
+                            <a class="meal-plan-view" href="{% url 'meal_plan_detail' plan.id %}">
+                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                View plan
+                            </a>
+                            <div class="actions">
+                                <a
+                                    class="action-btn action-btn-edit"
+                                    href="{% url 'meal_plan_edit' plan.id %}"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    data-bs-title="Edit"
+                                    aria-label="Edit {{ plan.name }}"
+                                ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                                <button
+                                    type="button"
+                                    class="action-btn meal-plan-duplicate"
+                                    disabled
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    data-bs-title="Duplicate coming soon"
+                                    aria-label="Duplicate {{ plan.name }} (coming soon)"
+                                ><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
+                                {% if plan.status == 'active' %}
+                                    {% url 'meal_plan_archive' plan.id as archive_url %}
+                                    {% include "includes/confirm_active_button.html" with action_url=archive_url active_value="0" verb="Archive" item_name=plan.name record_label="meal plan" icon="fa-box-archive" variant="suspend" %}
+                                {% else %}
+                                    {% url 'meal_plan_reactivate' plan.id as reactivate_url %}
+                                    {% include "includes/confirm_active_button.html" with action_url=reactivate_url active_value="1" verb="Reactivate" item_name=plan.name record_label="meal plan" icon="fa-rotate-left" variant="reactivate" %}
+                                {% endif %}
+                            </div>
                         </div>
                     </li>
                 {% endfor %}
             </ul>
+        {% elif has_any_plans %}
+            <div class="meal-own">
+                <p class="meta">No meal plans match this filter.</p>
+            </div>
         {% else %}
             <div class="meal-own">
                 <p class="meta">You don't have any meal plans yet.</p>

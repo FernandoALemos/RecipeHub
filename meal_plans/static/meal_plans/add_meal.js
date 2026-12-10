@@ -8,8 +8,11 @@
     const mealType = form.querySelector("[data-meal-type]");
     const servingsInput = form.querySelector("[name=servings]");
     const searchInput = form.querySelector("[data-recipe-search]");
+    const favoritesOnly = form.querySelector("[data-recipe-favorites]");
     const preview = document.getElementById("addMealPreview");
     const emptyNote = form.querySelector("[data-recipe-empty]");
+    const countNode = form.querySelector("[data-recipe-count]");
+    const clearButton = form.querySelector("[data-recipe-clear]");
     const options = [...form.querySelectorAll("[data-recipe-option]")];
     let servingsTouched = false;
 
@@ -27,7 +30,20 @@
         }
     }
 
+    function refreshSelection() {
+        options.forEach((option) => {
+            const box = option.querySelector("[name=recipe_id]");
+            option.classList.toggle("is-selected", Boolean(box && box.checked));
+        });
+        if (!countNode) {
+            return;
+        }
+        const count = checkedRecipes().length;
+        countNode.textContent = count === 1 ? "1 recipe selected" : count + " recipes selected";
+    }
+
     function refreshPreview() {
+        refreshSelection();
         if (!preview) {
             return;
         }
@@ -48,8 +64,9 @@
         const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
         let visible = 0;
         options.forEach((option) => {
-            const name = (option.textContent || "").toLowerCase();
-            const show = !query || name.includes(query);
+            const name = (option.getAttribute("data-recipe-name") || option.textContent || "").toLowerCase();
+            const favorite = option.getAttribute("data-recipe-favorite") === "1";
+            const show = (!query || name.includes(query)) && (!favoritesOnly || !favoritesOnly.checked || favorite);
             option.hidden = !show;
             if (show) {
                 visible += 1;
@@ -60,10 +77,20 @@
         }
     }
 
+    function clearSelection() {
+        form.querySelectorAll("[name=recipe_id]").forEach((box) => {
+            box.checked = false;
+        });
+        refreshPreview();
+    }
+
     function resetForm() {
         servingsTouched = false;
         if (searchInput) {
             searchInput.value = "";
+        }
+        if (favoritesOnly) {
+            favoritesOnly.checked = false;
         }
         form.querySelectorAll("[name=recipe_id]").forEach((box) => {
             box.checked = false;
@@ -108,4 +135,11 @@
     if (searchInput) {
         searchInput.addEventListener("input", filterRecipes);
     }
+    if (favoritesOnly) {
+        favoritesOnly.addEventListener("change", filterRecipes);
+    }
+    if (clearButton) {
+        clearButton.addEventListener("click", clearSelection);
+    }
+    refreshSelection();
 })();

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ heading }} — {{ shopping_list.name }} — RecipeHub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ heading }}</h1>
+        <p class="lede">{{ shopping_list.name }}</p>
+    </div>
+    <a href="{% url 'shopping_list_detail' shopping_list.id %}">Back to checklist</a>
+</div>
+
+{% if errors %}
+    <ul class="errors">
+        {% for error in errors %}
+            <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post" class="form shop-item-form" id="shop-item-form">
+    {% csrf_token %}
+    <label class="shop-favorite-filter">
+        <input type="checkbox" id="shop-favorite-products">
+        Favorite products
+    </label>
+    <label>
+        Product
+        <select name="product_id" id="shop-product" required>
+            <option value="">Choose a product</option>
+            {% for product in product_options %}
+                <option
+                    value="{{ product.id }}"
+                    data-favorite="{% if product.is_favorite %}1{% else %}0{% endif %}"
+                    {% if form.product_id == product.id %}selected{% endif %}
+                >
+                    {{ product.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Variant
+        <select name="variant_id" id="shop-variant" data-selected="{{ form.variant_id }}">
+            <option value="">Any compatible variant</option>
+        </select>
+    </label>
+    <div class="shop-item-qty">
+        <label>
+            Quantity
+            <input type="number" name="quantity" id="shop-quantity" value="{{ form.quantity }}" min="0" step="any" inputmode="decimal" required>
+        </label>
+        <label>
+            Unit
+            <select name="unit" id="shop-unit" data-selected="{{ form.unit }}" required>
+                <option value="">Unit</option>
+            </select>
+        </label>
+    </div>
+    <button type="submit" class="button">{{ submit_label }}</button>
+</form>
+
+{{ product_catalog|json_script:"shop-product-catalog" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'shopping_lists/item_form.js' %}?v=3"></script>
+{% endblock %}

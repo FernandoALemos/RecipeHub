@@ -46,6 +46,13 @@ class MealPlanDocumentTests(TestCase):
         self.assertEqual(document["days"], [])
         self.assertEqual(document["status"], "active")
         self.assertEqual(planned_meal_count(document), 0)
+        from meal_plans.documents import present_meal_plan
+
+        document["_id"] = "preview-id"
+        presented = present_meal_plan(document)
+        self.assertEqual(len(presented["week_days"]), 7)
+        self.assertEqual(presented["week_days"][0]["short"], "Mon")
+        self.assertFalse(any(day["has_meals"] for day in presented["week_days"]))
 
 
 class MealPlanDemoTests(TestCase):
@@ -94,8 +101,12 @@ class MealPlanDemoTests(TestCase):
             response = self.client.get("/meal-plans/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Your Meal Plans")
-        self.assertContains(response, "Manage your weekly meal schedules")
-        self.assertContains(response, "Organize your weekly meals, manage recipes and plan your shopping lists.")
+        self.assertContains(response, "Plan your week. Eat better.")
+        self.assertContains(response, "Organize your meals, discover recipes and simplify your grocery shopping.")
+        self.assertContains(response, "Total plans")
+        self.assertContains(response, "Active plans")
+        self.assertContains(response, "Planned meals")
+        self.assertContains(response, "All plans")
         self.assertContains(response, 'href="/meal-plans/create/"')
         self.assertContains(response, "Sample week")
         self.assertNotContains(response, 'id="loginRequiredModal"')
@@ -125,10 +136,11 @@ class MealPlanDemoTests(TestCase):
         self.assertContains(response, "fa-eye")
         self.assertContains(response, "fa-pen-to-square")
         self.assertContains(response, "fa-box-archive")
-        self.assertContains(response, 'data-bs-title="View"')
+        self.assertContains(response, "View plan")
         self.assertContains(response, 'data-bs-title="Edit"')
         self.assertContains(response, 'data-bs-title="Archive"')
         self.assertContains(response, "12 planned meals")
+        self.assertContains(response, "7 days")
         self.assertNotContains(response, "Sample week")
         self.assertNotContains(response, "You don't have any meal plans yet.")
 
@@ -137,8 +149,7 @@ class MealPlanDemoTests(TestCase):
         self.assertContains(response, 'href="/meal-plans/"')
         self.assertContains(response, "Meal Plans")
         self.assertContains(response, "Shopping Lists")
-        self.assertContains(response, "coming later")
-        self.assertNotContains(response, "/shopping-lists/")
+        self.assertContains(response, 'href="/shopping-lists/"')
 
 
 class MealPlanCreateTests(TestCase):
@@ -209,8 +220,17 @@ class MealPlanCreateTests(TestCase):
         self.assertContains(listed, "fa-eye")
         self.assertContains(listed, "fa-box-archive")
         self.assertContains(listed, "0 planned meals")
+        self.assertContains(listed, "meal-plan-week")
+        self.assertContains(listed, "Mon")
+        self.assertContains(listed, "Sun")
         self.assertNotContains(listed, "Sample week")
         self.assertNotContains(listed, 'id="loginRequiredModal"')
+
+        archived_only = self.client.get("/meal-plans/?status=archived")
+        self.assertNotContains(archived_only, "ZZ Current Week")
+        self.assertContains(archived_only, "No meal plans match this filter.")
+        active_only = self.client.get("/meal-plans/?status=active")
+        self.assertContains(active_only, "ZZ Current Week")
 
     def test_create_form_suggests_a_name_and_shows_the_week(self):
         response = self.client.get("/meal-plans/create/")
@@ -222,6 +242,11 @@ class MealPlanCreateTests(TestCase):
         )
         self.assertContains(response, format_week_period(monday_of(date.today())))
         self.assertContains(response, "meal_plans/week_preview.js")
+        self.assertContains(response, "Selected week")
+        self.assertContains(response, "Plan ahead, eat better.")
+        self.assertContains(response, "meal-plan-week-days")
+        self.assertContains(response, "Back to plans")
+        self.assertContains(response, "images/meal_plans/meal_prep.webp")
 
     def test_second_active_plan_for_the_same_week_is_rejected(self):
         self.client.post(
@@ -312,6 +337,9 @@ class MealPlanCreateTests(TestCase):
         self.assertContains(detail, "Oct 19")
         self.assertContains(detail, "No meals planned")
         self.assertContains(detail, "Add Meal")
+        self.assertContains(detail, "meal-week-scroll")
+        self.assertContains(detail, "Back to meal plans")
+        self.assertContains(detail, "Generate Shopping List")
 
         renamed = self.client.post(
             f"/meal-plans/{plan_id}/edit/",
@@ -346,6 +374,10 @@ class MealPlanCreateTests(TestCase):
         self.assertContains(listed, "fa-rotate-left")
         self.assertContains(listed, 'data-bs-title="Reactivate"')
         self.assertNotContains(listed, "fa-box-archive")
+        active_filter = self.client.get("/meal-plans/?status=active")
+        self.assertNotContains(active_filter, "ZZ Renamed Week")
+        archived_filter = self.client.get("/meal-plans/?status=archived")
+        self.assertContains(archived_filter, "ZZ Renamed Week")
 
     def test_add_meal_stores_the_recipe_on_that_day(self):
         self.client.post(
@@ -392,6 +424,9 @@ class MealPlanCreateTests(TestCase):
         self.assertContains(detail, "Lunch")
         self.assertContains(detail, "2 servings")
         self.assertContains(detail, "Wednesday")
+        self.assertContains(detail, "meal-card-image")
+        self.assertContains(detail, "placeholders/recipe_default.webp")
+        self.assertContains(detail, "is-lunch")
 
         outside = self.client.post(
             f"/meal-plans/{plan_id}/meals/",
@@ -455,6 +490,10 @@ class MealPlanCreateTests(TestCase):
         self.assertContains(detail, "Search recipes")
         self.assertContains(detail, "Add to Plan")
         self.assertContains(detail, 'type="checkbox"')
+        self.assertContains(detail, "meal-recipe-thumb")
+        self.assertContains(detail, "Servings per recipe")
+        self.assertContains(detail, "Clear selection")
+        self.assertContains(detail, "0 recipes selected")
         added = self.client.post(
             f"/meal-plans/{plan_id}/meals/",
             {

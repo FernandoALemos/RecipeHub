@@ -2,6 +2,8 @@ from users.permissions import (
     can_browse_catalog,
     can_manage_active,
     can_manage_categories,
+    can_manage_product_images,
+    can_manage_recipe_images,
     can_manage_users,
     can_mutate_catalog,
     can_view_inactive_catalog,
@@ -27,5 +29,7 @@ def recipehub_user(request):
         "can_mutate_catalog": can_mutate_catalog(user),
         "can_manage_categories": can_manage_categories(user),
         "can_manage_active": can_manage_active(user),
+        "can_manage_product_images": can_manage_product_images(user),
+        "can_manage_recipe_images": can_manage_recipe_images(user),
         "can_manage_users": can_manage_users(user),
     }

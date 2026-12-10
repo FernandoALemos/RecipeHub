@@ -1,0 +1,13 @@
+<button
+    type="button"
+    class="favorite-btn{% if is_favorite %} is-favorite{% endif %}"
+    data-favorite-toggle
+    data-favorite-type="{{ favorite_type }}"
+    data-favorite-id="{{ favorite_id }}"
+    data-favorite-auth="{% if current_user %}1{% else %}0{% endif %}"
+    {% if favorite_remove_card %}data-favorite-remove-card="1"{% endif %}
+    aria-pressed="{% if is_favorite %}true{% else %}false{% endif %}"
+    aria-label="{% if is_favorite %}Remove {{ favorite_name }} from favorites{% else %}Add {{ favorite_name }} to favorites{% endif %}"
+>
+    <i class="{% if is_favorite %}fa-solid{% else %}fa-regular{% endif %} fa-heart" aria-hidden="true"></i>
+</button>

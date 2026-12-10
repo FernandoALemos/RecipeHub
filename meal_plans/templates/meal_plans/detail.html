@@ -5,70 +5,128 @@
 
 {% block main_class %}meal-plan-view{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/meal-plan-detail.css' %}?v=2">
+{% endblock %}
+
 {% block content %}
-<div class="page-head">
+<div class="meal-plan-detail-nav">
+    <a href="{% url 'meal_plan_list' %}">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        Back to meal plans
+    </a>
+    <a
+        class="action-btn action-btn-edit"
+        href="{% url 'meal_plan_edit' plan.id %}"
+        data-bs-toggle="tooltip"
+        data-bs-placement="top"
+        data-bs-title="Edit"
+        aria-label="Edit {{ plan.name }}"
+    ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+</div>
+
+<header class="meal-plan-detail-head">
     <div>
         <h1>{{ plan.name }}</h1>
+        <p class="meal-plan-detail-period">
+            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+            {{ plan.period_label }}
+        </p>
+        <p class="meal-plan-detail-count">
+            <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+            {{ plan.meal_label }}
+        </p>
     </div>
-    <a href="{% url 'meal_plan_list' %}">Back to list</a>
-</div>
+    <div class="meal-plan-detail-side">
+        <span class="badge {% if plan.status == 'active' %}badge-active{% else %}badge-inactive{% endif %}">{{ plan.status_label }}</span>
+        <a
+            class="button meal-plan-generate"
+            href="{% url 'shopping_list_create' %}?meal_plan_id={{ plan.id }}"
+        >
+            <i class="fa-solid fa-cart-shopping btn-icon" aria-hidden="true"></i>
+            Generate Shopping List
+        </a>
+    </div>
+</header>
 
 <section class="meal-calendar" aria-label="Weekly Meal Calendar">
     <div class="meal-calendar-head">
-        <div>
-            <h2>Weekly Meal Calendar</h2>
-            <p class="meal-plan-period">{{ plan.period_label }}</p>
-        </div>
-        <span class="badge {% if plan.status == 'active' %}badge-active{% else %}badge-inactive{% endif %}">{{ plan.status_label }}</span>
+        <h2>Weekly Meal Calendar</h2>
     </div>
-    <div class="meal-week">
-        {% for day in days %}
-            <article class="meal-day">
-                <h3>{{ day.name }}</h3>
-                <p class="meta meal-day-date">{{ day.date_label }}</p>
-                {% if day.meals %}
-                    {% for meal in day.meals %}
-                        <div class="meal-card">
-                            {% if can_edit_meals %}
-                                <form method="post" action="{% url 'meal_plan_remove_meal' plan.id %}" class="meal-card-remove">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="date" value="{{ day.date }}">
-                                    <input type="hidden" name="index" value="{{ meal.index }}">
-                                    <input type="hidden" name="recipe_id" value="{{ meal.recipe_id }}">
-                                    <button
-                                        type="button"
-                                        class="meal-remove js-confirm-action"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        data-bs-title="Remove"
-                                        aria-label="Remove {{ meal.recipe_name }}"
-                                        data-confirm-title="Remove meal?"
-                                        data-confirm-body="Are you sure you want to remove {{ meal.recipe_name }} from {{ day.name }}?"
-                                        data-confirm-label="Remove"
-                                        data-confirm-variant="suspend"
-                                    ><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
-                                </form>
-                            {% endif %}
-                            <span class="meal-slot-label">{{ meal.meal_label }}</span>
-                            <span class="meal-card-title">{{ meal.recipe_name }}</span>
-                            <span class="meta">{{ meal.servings_label }}</span>
+    <div class="meal-week-scroll">
+        <div class="meal-week">
+            {% for day in days %}
+                <article class="meal-day">
+                    <header class="meal-day-head">
+                        <h3>{{ day.name }}</h3>
+                        <p class="meta meal-day-date">{{ day.date_label }}</p>
+                    </header>
+                    {% if day.meals %}
+                        {% for meal in day.meals %}
+                            <article class="meal-card is-{{ meal.meal_type|default:'other' }}">
+                                <img
+                                    class="meal-card-image"
+                                    src="{% if meal.image_url %}{{ meal.image_url }}{% else %}{{ recipe_placeholder_url }}{% endif %}?v=1"
+                                    alt="{{ meal.recipe_name }}"
+                                >
+                                <div class="meal-card-body">
+                                    <div class="meal-card-type">
+                                        <span class="meal-slot-label">
+                                            <i class="fa-solid {{ meal.meal_icon }}" aria-hidden="true"></i>
+                                            {{ meal.meal_label }}
+                                        </span>
+                                        <span class="meal-card-accent" aria-hidden="true"></span>
+                                    </div>
+                                    {% if meal.recipe_name_id %}
+                                        <a class="meal-card-title" href="{% url 'recipe_detail' meal.recipe_name_id %}">{{ meal.recipe_name }}</a>
+                                    {% else %}
+                                        <span class="meal-card-title">{{ meal.recipe_name }}</span>
+                                    {% endif %}
+                                    <div class="meal-card-foot">
+                                        <span class="meta">{{ meal.servings_label }}</span>
+                                        {% if can_edit_meals %}
+                                            <form method="post" action="{% url 'meal_plan_remove_meal' plan.id %}" class="meal-card-remove">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="date" value="{{ day.date }}">
+                                                <input type="hidden" name="index" value="{{ meal.index }}">
+                                                <input type="hidden" name="recipe_id" value="{{ meal.recipe_id }}">
+                                                <button
+                                                    type="button"
+                                                    class="meal-remove js-confirm-action"
+                                                    data-bs-toggle="tooltip"
+                                                    data-bs-placement="top"
+                                                    data-bs-title="Remove"
+                                                    aria-label="Remove {{ meal.recipe_name }}"
+                                                    data-confirm-title="Remove meal?"
+                                                    data-confirm-body="Are you sure you want to remove {{ meal.recipe_name }} from {{ day.name }}?"
+                                                    data-confirm-label="Remove"
+                                                    data-confirm-variant="suspend"
+                                                ><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    {% else %}
+                        <div class="meal-day-empty">
+                            <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                            <p>No meals planned</p>
                         </div>
-                    {% endfor %}
-                {% else %}
-                    <p class="meta">No meals planned</p>
-                {% endif %}
-                {% if can_edit_meals %}
-                    <button
-                        type="button"
-                        class="button button-ghost meal-add"
-                        data-bs-toggle="modal"
-                        data-bs-target="#addMealModal"
-                        data-meal-date="{{ day.date }}"
-                        data-meal-label="{{ day.date_long }}"
-                    ><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Meal</button>
-                {% endif %}
-            </article>
-        {% endfor %}
+                    {% endif %}
+                    {% if can_edit_meals %}
+                        <button
+                            type="button"
+                            class="button button-ghost meal-add"
+                            data-bs-toggle="modal"
+                            data-bs-target="#addMealModal"
+                            data-meal-date="{{ day.date }}"
+                            data-meal-label="{{ day.date_long }}"
+                        ><i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add Meal</button>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
     </div>
 </section>
 
@@ -79,15 +137,20 @@
             <form method="post" action="{% url 'meal_plan_add_meal' plan.id %}" class="meal-add-form">
                 {% csrf_token %}
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addMealHeading">Add Meal</h5>
-                    <i class="fa-solid fa-utensils meal-add-mark" aria-hidden="true"></i>
+                    <h5 class="modal-title" id="addMealHeading">
+                        <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                        Add Meal
+                    </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="date" value="">
                     <label>
                         Day
-                        <input type="text" id="addMealDay" value="" readonly>
+                        <span class="meal-add-day-field">
+                            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                            <input type="text" id="addMealDay" value="" readonly>
+                        </span>
                     </label>
                     {% if recipes %}
                         <label>
@@ -99,16 +162,33 @@
                             </select>
                         </label>
                         <fieldset class="meal-recipe-field">
-                            <legend>Recipe</legend>
+                            <legend>Search Recipes</legend>
                             <label class="meal-recipe-search">
                                 <span class="visually-hidden">Search recipes</span>
-                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                                <input type="search" placeholder="Search recipes" data-recipe-search autocomplete="off">
+                                <input type="search" placeholder="Search recipes..." data-recipe-search autocomplete="off">
+                            </label>
+                            <label class="meal-recipe-favorites">
+                                <input type="checkbox" data-recipe-favorites>
+                                Favorites only
                             </label>
                             <ul class="meal-recipe-options">
                                 {% for recipe in recipes %}
-                                    <li data-recipe-option>
+                                    <li data-recipe-option data-recipe-name="{{ recipe.name }}" data-recipe-favorite="{% if recipe.is_favorite %}1{% else %}0{% endif %}">
                                         <label class="meal-recipe-option">
+                                            <img
+                                                class="meal-recipe-thumb"
+                                                src="{{ recipe.image_url }}?v=1"
+                                                alt=""
+                                            >
+                                            <span class="meal-recipe-copy">
+                                                <span class="meal-recipe-name">{{ recipe.name }}</span>
+                                                {% if recipe.time_label %}
+                                                    <span class="meal-recipe-time">
+                                                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                                                        {{ recipe.time_label }}
+                                                    </span>
+                                                {% endif %}
+                                            </span>
                                             <input
                                                 type="checkbox"
                                                 name="recipe_id"
@@ -116,15 +196,18 @@
                                                 data-servings="{{ recipe.servings }}"
                                                 data-recipe-name="{{ recipe.name }}"
                                             >
-                                            <span>{{ recipe.name }}</span>
                                         </label>
                                     </li>
                                 {% endfor %}
                             </ul>
                             <p class="meta meal-recipe-empty" data-recipe-empty hidden>No recipes match.</p>
+                            <div class="meal-recipe-selection">
+                                <span data-recipe-count>0 recipes selected</span>
+                                <button type="button" class="meal-recipe-clear" data-recipe-clear>Clear selection</button>
+                            </div>
                         </fieldset>
                         <label>
-                            Servings
+                            Servings per recipe
                             <input type="number" name="servings" min="1" value="1" required>
                         </label>
                         <p class="meal-preview" id="addMealPreview" aria-live="polite"></p>
@@ -144,6 +227,6 @@
 
 {% block scripts %}
 {% if can_edit_meals and recipes %}
-<script src="{% static 'meal_plans/add_meal.js' %}?v=2"></script>
+<script src="{% static 'meal_plans/add_meal.js' %}?v=4"></script>
 {% endif %}
 {% endblock %}

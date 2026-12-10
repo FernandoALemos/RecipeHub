@@ -1,0 +1,52 @@
+{# Reusable image manager: upload, URL, clear. Expects image_field context.
+   Parent template decides whether the current user may manage images. #}
+<div class="entity-image-field" data-entity-image-field>
+    <label>Image</label>
+    <div class="entity-image-picker">
+        <img
+            class="entity-image-preview"
+            src="{{ image_field.preview_url }}?v=1"
+            alt="Current image preview"
+            data-entity-image-preview
+            data-fallback-url="{{ image_field.fallback_url }}?v=1"
+        >
+        <div class="entity-image-controls">
+            <label class="entity-image-upload">
+                <span>Upload from computer</span>
+                <input
+                    type="file"
+                    name="image_file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    data-entity-image-file
+                >
+            </label>
+            <label>
+                Image URL
+                <input
+                    type="url"
+                    name="image_url"
+                    value="{{ image_field.image_url_value }}"
+                    placeholder="https://…"
+                    data-entity-image-url
+                >
+            </label>
+            {% if image_field.has_own_image %}
+                <label class="check">
+                    <input type="checkbox" name="image_clear" value="on" data-entity-image-clear>
+                    <span>Remove image and use fallback</span>
+                </label>
+            {% endif %}
+            <p class="hint">
+                {% if image_field.has_own_image %}
+                    {% if image_field.is_external %}
+                        Using an external URL. Upload or clear to change it.
+                    {% else %}
+                        Using an uploaded image. Upload again to replace it.
+                    {% endif %}
+                {% else %}
+                    No own image yet — the placeholder will be shown until you add one.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>

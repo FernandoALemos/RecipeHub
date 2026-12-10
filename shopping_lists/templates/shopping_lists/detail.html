@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ shopping_list.name }} — RecipeHub{% endblock %}
+
+{% block main_class %}shopping-list-detail-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/shopping-lists.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="shop-detail-nav">
+    <a href="{% url 'shopping_list_list' %}">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        Back to lists
+    </a>
+</div>
+
+<article class="shop-checklist shop-checklist-live" aria-label="Shopping checklist">
+    <header class="shop-detail-head">
+        <div>
+            <h1>{{ shopping_list.name }}</h1>
+            <p class="meta">{% if shopping_list.date_label %}{{ shopping_list.date_label }}{% else %}{{ shopping_list.source_label }}{% endif %}</p>
+            <p class="meta shop-card-source">{{ shopping_list.source_label }}</p>
+        </div>
+        <div class="shop-detail-tools">
+            <button type="button" class="action-btn" data-shop-print aria-label="Print {{ shopping_list.name }}" title="Print">
+                <i class="fa-solid fa-print" aria-hidden="true"></i>
+            </button>
+            <a
+                class="action-btn action-btn-edit"
+                href="{% url 'shopping_list_add_item' shopping_list.id %}"
+                aria-label="Add item"
+                title="Add item"
+            ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+        </div>
+    </header>
+
+    <div class="shop-detail-actions">
+        <a class="button" href="{% url 'shopping_list_add_item' shopping_list.id %}">
+            <i class="fa-solid fa-plus btn-icon" aria-hidden="true"></i>Add item
+        </a>
+        {% if shopping_list.from_meal_plan %}
+            <form method="post" action="{% url 'shopping_list_refresh' shopping_list.id %}">
+                {% csrf_token %}
+                <button type="submit" class="button button-ghost">
+                    <i class="fa-solid fa-rotate btn-icon" aria-hidden="true"></i>Refresh from meal plan
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="shop-checklist-head">
+        <div>
+            <h2>Shopping checklist</h2>
+            <p class="meta">{{ progress.purchased }} of {{ progress.total }} item{{ progress.total|pluralize }} purchased</p>
+            <p class="meta">{{ shopping_list.progress_text }} · Tap a product to mark it purchased. Changes save immediately.</p>
+        </div>
+        <div class="shop-detail-progress-meta">
+            <span class="badge badge-count">{{ progress.purchased }}/{{ progress.total }}</span>
+            <strong>{{ progress.percent }}%</strong>
+        </div>
+    </div>
+    <div class="shop-progress-track shop-progress-track-lg" aria-hidden="true">
+        <span class="shop-progress-fill is-complete" style="width: {{ progress.percent }}%;"></span>
+    </div>
+
+    {% if items %}
+        {% for group in item_groups %}
+            <section class="shop-group">
+                <h3>{{ group.name }}</h3>
+                <ul class="shop-check-items">
+                    {% for item in group.items %}
+                        <li class="shop-check-row{% if item.purchased %} is-purchased{% endif %}">
+                            <form method="post" action="{% url 'shopping_list_toggle_item' shopping_list.id %}" class="shop-check-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="item_id" value="{{ item.item_id }}">
+                                <label class="shop-check-label">
+                                    <input
+                                        type="checkbox"
+                                        {% if item.purchased %}checked{% endif %}
+                                        data-shop-toggle
+                                        aria-label="{% if item.purchased %}Mark {{ item.display_name }} as not purchased{% else %}Mark {{ item.display_name }} as purchased{% endif %}"
+                                    >
+                                    <img class="shop-item-thumb" src="{{ item.image_url }}" alt="">
+                                    <span class="shop-check-name">{{ item.display_name }}</span>
+                                    <span class="shop-check-amount">{{ item.amount }}</span>
+                                </label>
+                                <button type="submit" class="visually-hidden">
+                                    {% if item.purchased %}Mark {{ item.display_name }} as not purchased{% else %}Mark {{ item.display_name }} as purchased{% endif %}
+                                </button>
+                            </form>
+                            <details class="shop-item-menu">
+                                <summary aria-label="Actions for {{ item.display_name }}">
+                                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                                </summary>
+                                <div class="shop-item-menu-panel">
+                                    <a href="{% url 'shopping_list_edit_item' shopping_list.id item.item_id %}">
+                                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                        Edit
+                                    </a>
+                                    <form method="post" action="{% url 'shopping_list_remove_item' shopping_list.id %}" class="shop-remove-form" onsubmit="return confirm('Remove {{ item.display_name|escapejs }} from this list?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="item_id" value="{{ item.item_id }}">
+                                        <button type="submit">
+                                            <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                            Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </details>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endfor %}
+        <p class="meta shop-checklist-foot-note">{{ progress.percent }}% completed</p>
+    {% else %}
+        <p class="shop-empty">No products on this list yet. Use Add item to choose a product, quantity and unit.</p>
+    {% endif %}
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'shopping_lists/checklist.js' %}?v=1"></script>
+{% endblock %}

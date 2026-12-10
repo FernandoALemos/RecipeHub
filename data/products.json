@@ -16,26 +16,12 @@
             "kg"
         ],
         "default_unit": "unit",
-        "active": true
-    },
-    {
-        "name": "Apple Cider Vinegar",
-        "name_id": "apple_cider_vinegar",
-        "description": "Apple cider vinegar",
-        "aliases": [],
-        "category_name_id": "water_cooking_liquids",
-        "measurement_types": [
-            "volume",
-            "culinary_volume"
-        ],
-        "allowed_units": [
-            "ml",
-            "tsp",
-            "tbsp",
-            "cup"
-        ],
-        "default_unit": "ml",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/apple.webp",
+            "url": null
+        }
     },
     {
         "name": "Avocado",
@@ -53,7 +39,12 @@
             "g"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/avocado.webp",
+            "url": null
+        }
     },
     {
         "name": "Bacon",
@@ -71,7 +62,12 @@
             "unit"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/bacon.webp",
+            "url": null
+        }
     },
     {
         "name": "Baking Powder",
@@ -89,7 +85,12 @@
             "tbsp"
         ],
         "default_unit": "tsp",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/baking_powder.webp",
+            "url": null
+        }
     },
     {
         "name": "Banana",
@@ -108,7 +109,12 @@
             "kg"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/banana.webp",
+            "url": null
+        }
     },
     {
         "name": "Basil",
@@ -130,7 +136,12 @@
             "handful"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/basil.webp",
+            "url": null
+        }
     },
     {
         "name": "Beef Steak",
@@ -150,7 +161,12 @@
             "unit"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/beef_steak.webp",
+            "url": null
+        }
     },
     {
         "name": "Bell Pepper",
@@ -172,7 +188,12 @@
             "kg"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/bell_pepper.webp",
+            "url": null
+        }
     },
     {
         "name": "Black Beans",
@@ -190,7 +211,12 @@
             "cup"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/black_beans.webp",
+            "url": null
+        }
     },
     {
         "name": "Black Pepper",
@@ -213,7 +239,12 @@
             "to_taste"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/black_pepper.webp",
+            "url": null
+        }
     },
     {
         "name": "Bread",
@@ -232,7 +263,12 @@
             "g"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/bread.webp",
+            "url": null
+        }
     },
     {
         "name": "Breadcrumbs",
@@ -252,7 +288,12 @@
             "tbsp"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/breadcrumbs.webp",
+            "url": null
+        }
     },
     {
         "name": "Broccoli",
@@ -270,7 +311,12 @@
             "unit"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/broccoli.webp",
+            "url": null
+        }
     },
     {
         "name": "Butter",
@@ -288,7 +334,12 @@
             "tbsp"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/butter.webp",
+            "url": null
+        }
     },
     {
         "name": "Carrot",
@@ -307,15 +358,18 @@
             "kg"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/carrot.webp",
+            "url": null
+        }
     },
     {
-        "name": "Cheddar Cheese",
-        "name_id": "cheddar_cheese",
-        "description": "Cheddar cheese",
-        "aliases": [
-            "cheddar"
-        ],
+        "name": "Cheese",
+        "name_id": "cheese",
+        "description": "Cheese family for hard, soft and spreadable types",
+        "aliases": [],
         "category_name_id": "dairy",
         "measurement_types": [
             "mass"
@@ -325,7 +379,12 @@
             "kg"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/cheese.webp",
+            "url": null
+        }
     },
     {
         "name": "Chicken Breast",
@@ -343,7 +402,12 @@
             "unit"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/chicken_breast.webp",
+            "url": null
+        }
     },
     {
         "name": "Chicken Thigh",
@@ -361,7 +425,12 @@
             "unit"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/chicken_thigh.webp",
+            "url": null
+        }
     },
     {
         "name": "Chickpeas",
@@ -381,7 +450,12 @@
             "cup"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/chickpeas.webp",
+            "url": null
+        }
     },
     {
         "name": "Cilantro",
@@ -404,7 +478,12 @@
             "to_taste"
         ],
         "default_unit": "handful",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/cilantro.webp",
+            "url": null
+        }
     },
     {
         "name": "Coconut Milk",
@@ -423,7 +502,12 @@
             "tbsp"
         ],
         "default_unit": "ml",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/coconut_milk.webp",
+            "url": null
+        }
     },
     {
         "name": "Cornstarch",
@@ -444,7 +528,12 @@
             "tbsp"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/cornstarch.webp",
+            "url": null
+        }
     },
     {
         "name": "Cream",
@@ -467,24 +556,12 @@
             "tbsp"
         ],
         "default_unit": "ml",
-        "active": true
-    },
-    {
-        "name": "Cream Cheese",
-        "name_id": "cream_cheese",
-        "description": "Soft cream cheese",
-        "aliases": [],
-        "category_name_id": "dairy",
-        "measurement_types": [
-            "mass"
-        ],
-        "allowed_units": [
-            "g",
-            "kg",
-            "tbsp"
-        ],
-        "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/cream.webp",
+            "url": null
+        }
     },
     {
         "name": "Cumin",
@@ -505,7 +582,12 @@
             "to_taste"
         ],
         "default_unit": "tsp",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/cumin.webp",
+            "url": null
+        }
     },
     {
         "name": "Curry Powder",
@@ -528,22 +610,12 @@
             "to_taste"
         ],
         "default_unit": "tsp",
-        "active": true
-    },
-    {
-        "name": "Dry Yeast",
-        "name_id": "dry_yeast",
-        "description": "Yeast",
-        "aliases": [],
-        "category_name_id": "other",
-        "measurement_types": [
-            "mass"
-        ],
-        "allowed_units": [
-            "g"
-        ],
-        "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/curry_powder.webp",
+            "url": null
+        }
     },
     {
         "name": "Egg",
@@ -566,22 +638,36 @@
             "g"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/egg.webp",
+            "url": null
+        }
     },
     {
-        "name": "Fresh Yeast",
-        "name_id": "fresh_yeast",
-        "description": "Yeast",
+        "name": "Flour",
+        "name_id": "flour",
+        "description": "Wheat flour family",
         "aliases": [],
-        "category_name_id": "other",
+        "category_name_id": "flours_starches",
         "measurement_types": [
-            "mass"
+            "mass",
+            "culinary_volume"
         ],
         "allowed_units": [
-            "g"
+            "g",
+            "kg",
+            "cup",
+            "tbsp"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/flour.webp",
+            "url": null
+        }
     },
     {
         "name": "Garlic",
@@ -599,7 +685,12 @@
             "g"
         ],
         "default_unit": "clove",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/garlic.webp",
+            "url": null
+        }
     },
     {
         "name": "Ginger",
@@ -621,7 +712,12 @@
             "unit"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/ginger.webp",
+            "url": null
+        }
     },
     {
         "name": "Greek Yogurt",
@@ -642,7 +738,12 @@
             "tbsp"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/greek_yogurt.webp",
+            "url": null
+        }
     },
     {
         "name": "Ground Beef",
@@ -661,7 +762,12 @@
             "kg"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/ground_beef.webp",
+            "url": null
+        }
     },
     {
         "name": "Honey",
@@ -682,7 +788,12 @@
             "cup"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/honey.webp",
+            "url": null
+        }
     },
     {
         "name": "Lemon",
@@ -700,7 +811,12 @@
             "g"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/lemon.webp",
+            "url": null
+        }
     },
     {
         "name": "Lentils",
@@ -718,7 +834,12 @@
             "cup"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/lentils.webp",
+            "url": null
+        }
     },
     {
         "name": "Lettuce",
@@ -737,7 +858,12 @@
             "handful"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/lettuce.webp",
+            "url": null
+        }
     },
     {
         "name": "Mayonnaise",
@@ -759,12 +885,17 @@
             "tsp"
         ],
         "default_unit": "tbsp",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/mayonnaise.webp",
+            "url": null
+        }
     },
     {
         "name": "Milk",
         "name_id": "milk",
-        "description": "Cow milk",
+        "description": "Cow's milk family",
         "aliases": [],
         "category_name_id": "dairy",
         "measurement_types": [
@@ -778,7 +909,12 @@
             "tbsp"
         ],
         "default_unit": "ml",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/milk.webp",
+            "url": null
+        }
     },
     {
         "name": "Mushroom",
@@ -799,7 +935,12 @@
             "handful"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/mushroom.webp",
+            "url": null
+        }
     },
     {
         "name": "Mustard",
@@ -819,23 +960,12 @@
             "tbsp"
         ],
         "default_unit": "tsp",
-        "active": true
-    },
-    {
-        "name": "Muzzarella",
-        "name_id": "muzzarella",
-        "description": "Cheese Type",
-        "aliases": [],
-        "category_name_id": "dairy",
-        "measurement_types": [
-            "mass"
-        ],
-        "allowed_units": [
-            "g",
-            "kg"
-        ],
-        "default_unit": "kg",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/mustard.webp",
+            "url": null
+        }
     },
     {
         "name": "Natural Yogurt",
@@ -859,7 +989,12 @@
             "tbsp"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/natural_yogurt.webp",
+            "url": null
+        }
     },
     {
         "name": "Oats",
@@ -878,7 +1013,12 @@
             "tbsp"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/oats.webp",
+            "url": null
+        }
     },
     {
         "name": "Olive Oil",
@@ -898,7 +1038,12 @@
             "cup"
         ],
         "default_unit": "ml",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/olive_oil.webp",
+            "url": null
+        }
     },
     {
         "name": "Olives",
@@ -915,7 +1060,12 @@
             "unit"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/olives.webp",
+            "url": null
+        }
     },
     {
         "name": "Onion",
@@ -934,7 +1084,12 @@
             "kg"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/onion.webp",
+            "url": null
+        }
     },
     {
         "name": "Orange",
@@ -952,7 +1107,12 @@
             "half_unit"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/orange.webp",
+            "url": null
+        }
     },
     {
         "name": "Oregano",
@@ -970,7 +1130,12 @@
             "tbsp"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/oregano.webp",
+            "url": null
+        }
     },
     {
         "name": "Paprika",
@@ -991,26 +1156,12 @@
             "to_taste"
         ],
         "default_unit": "tsp",
-        "active": true
-    },
-    {
-        "name": "Parmesan Cheese",
-        "name_id": "parmesan_cheese",
-        "description": "Hard grated or block parmesan",
-        "aliases": [
-            "parmesan",
-            "parmigiano"
-        ],
-        "category_name_id": "dairy",
-        "measurement_types": [
-            "mass"
-        ],
-        "allowed_units": [
-            "g",
-            "kg"
-        ],
-        "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/paprika.webp",
+            "url": null
+        }
     },
     {
         "name": "Parsley",
@@ -1029,7 +1180,12 @@
             "to_taste"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/parsley.webp",
+            "url": null
+        }
     },
     {
         "name": "Pasta",
@@ -1045,7 +1201,12 @@
             "kg"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/pasta.webp",
+            "url": null
+        }
     },
     {
         "name": "Pork Ribs",
@@ -1065,7 +1226,12 @@
             "half_unit"
         ],
         "default_unit": "kg",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/pork_ribs.webp",
+            "url": null
+        }
     },
     {
         "name": "Potato",
@@ -1084,12 +1250,41 @@
             "kg"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/potato.webp",
+            "url": null
+        }
+    },
+    {
+        "name": "Ribeye",
+        "name_id": "ribeye",
+        "description": "Filete de ojo de costilla",
+        "aliases": [
+            "Res Meat"
+        ],
+        "category_name_id": "meat",
+        "measurement_types": [
+            "mass",
+            "count"
+        ],
+        "allowed_units": [
+            "g",
+            "kg"
+        ],
+        "default_unit": "g",
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/ribeye.webp",
+            "url": null
+        }
     },
     {
         "name": "Rice",
         "name_id": "rice",
-        "description": "Uncooked rice",
+        "description": "Uncooked rice family",
         "aliases": [],
         "category_name_id": "grains_cereals",
         "measurement_types": [
@@ -1102,7 +1297,12 @@
             "cup"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/rice.webp",
+            "url": null
+        }
     },
     {
         "name": "Rosemary",
@@ -1123,7 +1323,12 @@
             "to_taste"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/rosemary.webp",
+            "url": null
+        }
     },
     {
         "name": "Salmon",
@@ -1141,7 +1346,12 @@
             "unit"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/salmon.webp",
+            "url": null
+        }
     },
     {
         "name": "Salt",
@@ -1163,7 +1373,12 @@
             "to_taste"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/salt.webp",
+            "url": null
+        }
     },
     {
         "name": "Shrimp",
@@ -1183,7 +1398,12 @@
             "unit"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/shrimp.webp",
+            "url": null
+        }
     },
     {
         "name": "Soy Sauce",
@@ -1204,23 +1424,12 @@
             "cup"
         ],
         "default_unit": "tbsp",
-        "active": true
-    },
-    {
-        "name": "Spaghetti",
-        "name_id": "spaghetti",
-        "description": "Dry spaghetti",
-        "aliases": [],
-        "category_name_id": "grains_cereals",
-        "measurement_types": [
-            "mass"
-        ],
-        "allowed_units": [
-            "g",
-            "kg"
-        ],
-        "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/soy_sauce.webp",
+            "url": null
+        }
     },
     {
         "name": "Spinach",
@@ -1239,7 +1448,12 @@
             "handful"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/spinach.webp",
+            "url": null
+        }
     },
     {
         "name": "Strawberry",
@@ -1260,7 +1474,12 @@
             "cup"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/strawberry.webp",
+            "url": null
+        }
     },
     {
         "name": "Sugar",
@@ -1280,7 +1499,12 @@
             "tsp"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/sugar.webp",
+            "url": null
+        }
     },
     {
         "name": "Sunflower Oil",
@@ -1300,7 +1524,36 @@
             "cup"
         ],
         "default_unit": "ml",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/sunflower_oil.webp",
+            "url": null
+        }
+    },
+    {
+        "name": "T Bone",
+        "name_id": "t_bone",
+        "description": "T Bone meat",
+        "aliases": [
+            "T-Bone"
+        ],
+        "category_name_id": "meat",
+        "measurement_types": [
+            "mass",
+            "count"
+        ],
+        "allowed_units": [
+            "g",
+            "kg"
+        ],
+        "default_unit": "kg",
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/t_bone.webp",
+            "url": null
+        }
     },
     {
         "name": "Thyme",
@@ -1321,7 +1574,12 @@
             "to_taste"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/thyme.webp",
+            "url": null
+        }
     },
     {
         "name": "Tomato",
@@ -1340,7 +1598,12 @@
             "kg"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/tomato.webp",
+            "url": null
+        }
     },
     {
         "name": "Tomato Sauce",
@@ -1358,7 +1621,12 @@
             "l"
         ],
         "default_unit": "ml",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/tomato_sauce.webp",
+            "url": null
+        }
     },
     {
         "name": "Tuna",
@@ -1374,7 +1642,12 @@
             "kg"
         ],
         "default_unit": "g",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/tuna.webp",
+            "url": null
+        }
     },
     {
         "name": "Turmeric",
@@ -1395,7 +1668,12 @@
             "to_taste"
         ],
         "default_unit": "tsp",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/turmeric.webp",
+            "url": null
+        }
     },
     {
         "name": "Vanilla Extract",
@@ -1415,7 +1693,12 @@
             "tbsp"
         ],
         "default_unit": "tsp",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/vanilla_extract.webp",
+            "url": null
+        }
     },
     {
         "name": "Vegetable Oil",
@@ -1435,7 +1718,36 @@
             "cup"
         ],
         "default_unit": "ml",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/vegetable_oil.webp",
+            "url": null
+        }
+    },
+    {
+        "name": "Vinegar",
+        "name_id": "vinegar",
+        "description": "Apple cider vinegar",
+        "aliases": [],
+        "category_name_id": "water_cooking_liquids",
+        "measurement_types": [
+            "volume",
+            "culinary_volume"
+        ],
+        "allowed_units": [
+            "ml",
+            "tsp",
+            "tbsp",
+            "cup"
+        ],
+        "default_unit": "ml",
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/vinegar.webp",
+            "url": null
+        }
     },
     {
         "name": "Water",
@@ -1454,70 +1766,34 @@
             "tbsp"
         ],
         "default_unit": "ml",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/water.webp",
+            "url": null
+        }
     },
     {
-        "name": "Wheat Flour 000",
-        "name_id": "wheat_flour_000",
-        "description": "Refined wheat flour",
-        "aliases": [
-            "flour"
-        ],
-        "category_name_id": "flours_starches",
-        "measurement_types": [
-            "mass",
-            "culinary_volume"
-        ],
-        "allowed_units": [
-            "g",
-            "kg",
-            "cup",
-            "tbsp"
-        ],
-        "default_unit": "g",
-        "active": true
-    },
-    {
-        "name": "Wheat Flour 0000",
-        "name_id": "wheat_flour_0000",
-        "description": "Harina de trigo 0000",
-        "aliases": [
-            "Harina"
-        ],
-        "category_name_id": "flours_starches",
+        "name": "Yeast",
+        "name_id": "yeast",
+        "description": "Baking yeast family",
+        "aliases": [],
+        "category_name_id": "other",
         "measurement_types": [
             "mass"
         ],
         "allowed_units": [
             "g",
-            "kg",
-            "tbsp",
-            "cup"
+            "tsp",
+            "tbsp"
         ],
         "default_unit": "g",
-        "active": true
-    },
-    {
-        "name": "White Vinegar",
-        "name_id": "white_vinegar",
-        "description": "White cooking vinegar",
-        "aliases": [
-            "vinegar"
-        ],
-        "category_name_id": "condiments_sauces",
-        "measurement_types": [
-            "volume",
-            "culinary_volume"
-        ],
-        "allowed_units": [
-            "ml",
-            "l",
-            "tsp",
-            "tbsp",
-            "cup"
-        ],
-        "default_unit": "ml",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/yeast.webp",
+            "url": null
+        }
     },
     {
         "name": "Zucchini",
@@ -1538,6 +1814,11 @@
             "kg"
         ],
         "default_unit": "unit",
-        "active": true
+        "active": true,
+        "image": {
+            "source": "upload",
+            "path": "products/zucchini.webp",
+            "url": null
+        }
     }
 ]

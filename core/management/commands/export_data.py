@@ -8,18 +8,22 @@ from config.mongo import get_client
 
 
 def serialize_category(category):
-    return {
+    payload = {
         "name": category["name"],
         "name_id": category["name_id"],
         "description": category.get("description", ""),
         "active": category.get("active", True),
     }
+    image = (category.get("image") or "").strip()
+    if image:
+        payload["image"] = image
+    return payload
 
 
 def serialize_product(product, categories):
     category = categories.get(product.get("category_id"))
 
-    return {
+    payload = {
         "name": product["name"],
         "name_id": product["name_id"],
         "description": product.get("description", ""),
@@ -42,6 +46,12 @@ def serialize_product(product, categories):
         ),
         "active": product.get("active", True),
     }
+    from core.entity_images import serialize_image_doc
+
+    image = serialize_image_doc(product.get("image"))
+    if image:
+        payload["image"] = image
+    return payload
 
 
 def serialize_recipe(recipe, products, categories):
@@ -72,7 +82,9 @@ def serialize_recipe(recipe, products, categories):
             }
         )
 
-    return {
+    from core.entity_images import serialize_image_doc
+
+    payload = {
         "name": recipe["name"],
         "name_id": recipe["name_id"],
         "description": recipe.get("description", ""),
@@ -86,6 +98,10 @@ def serialize_recipe(recipe, products, categories):
         "tags": recipe.get("tags", []),
         "active": recipe.get("active", True),
     }
+    image = serialize_image_doc(recipe.get("image"))
+    if image:
+        payload["image"] = image
+    return payload
 
 
 def _iso(value):
@@ -98,7 +114,9 @@ def _iso(value):
 
 def serialize_user(user):
     """Export user with password_hash (never plaintext password)."""
-    return {
+    from core.entity_images import serialize_image_doc
+
+    payload = {
         "username": user["username"],
         "email": user.get("email", ""),
         "password_hash": user.get("password_hash", ""),
@@ -109,6 +127,10 @@ def serialize_user(user):
         "created_at": _iso(user.get("created_at")),
         "updated_at": _iso(user.get("updated_at")),
     }
+    image = serialize_image_doc(user.get("image"))
+    if image:
+        payload["image"] = image
+    return payload
 
 
 class Command(BaseCommand):

@@ -242,6 +242,44 @@ def _migrate_name_id(collection) -> None:
         collection.update_one({"_id": document["_id"]}, updates)
 
 
+def _ensure_product_category_images(db) -> None:
+    """Backfill or normalize product category image paths from the media library."""
+    from categories.images import normalize_category_image
+
+    for category in db.product_categories.find():
+        current = category.get("image") or ""
+        next_image = normalize_category_image(
+            current,
+            name_id=category.get("name_id", ""),
+            kind="products",
+        )
+        if current == next_image and "image" in category:
+            continue
+        db.product_categories.update_one(
+            {"_id": category["_id"]},
+            {"$set": {"image": next_image}},
+        )
+
+
+def _ensure_product_image_docs(db) -> None:
+    """Normalize products/variants image field to {source, path, url}."""
+    from core.entity_images import empty_image, normalize_image_doc
+
+    for collection in (db.products, db.product_variants):
+        for document in collection.find():
+            current = document.get("image", None)
+            if current is None:
+                next_image = empty_image()
+            else:
+                next_image = normalize_image_doc(current)
+            if current == next_image:
+                continue
+            collection.update_one(
+                {"_id": document["_id"]},
+                {"$set": {"image": next_image}},
+            )
+
+
 def ensure_indexes(db) -> None:
     _drop_index_quietly(db.product_categories, "slug_1")
     _drop_index_quietly(db.products, "name_key_1", "name_1")
@@ -249,6 +287,8 @@ def ensure_indexes(db) -> None:
     _migrate_name_id(db.recipe_categories)
     _migrate_name_id(db.products)
     _migrate_name_id(db.recipes)
+    _ensure_product_category_images(db)
+    _ensure_product_image_docs(db)
     db.product_categories.create_index("name_id", unique=True)
     db.recipe_categories.create_index("name_id", unique=True)
     db.products.create_index("name_id", unique=True)
@@ -267,3 +307,10 @@ def ensure_indexes(db) -> None:
         partialFilterExpression={"status": "active"},
         name="meal_plan_one_active_week",
     )
+    db.shopping_lists.create_index([("user_id", 1), ("updated_at", -1)])
+    db.favorites.create_index(
+        [("user_id", 1), ("target_type", 1), ("target_id", 1)],
+        unique=True,
+        name="favorite_one_per_target",
+    )
+    db.favorites.create_index([("user_id", 1), ("created_at", -1)])

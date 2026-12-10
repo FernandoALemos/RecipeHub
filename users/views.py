@@ -1,3 +1,6 @@
+from datetime import datetime
+
+from django.contrib import messages
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -32,12 +35,19 @@ from core.store import (
     matches_user_search,
 )
 from users.decorators import admin_required, login_required
+from users.validators import validate_password_requirements
 from users.documents import (
     build_user_document,
     find_by_email,
     find_by_login,
     find_by_username,
     utc_now,
+)
+from users.images import (
+    empty_image,
+    process_profile_image_post,
+    profile_avatar_state,
+    profile_upload_path,
 )
 from users.permissions import (
     assignable_roles_for,
@@ -139,9 +149,10 @@ def _validate_identity_fields(form, *, require_password: bool):
             errors.append("Password is required.")
         if not confirm:
             errors.append("Confirm password is required.")
-        elif password and password != confirm:
+        if password and confirm and password != confirm:
             errors.append("Passwords do not match.")
-        elif password:
+        if password:
+            errors.extend(validate_password_requirements(password))
             try:
                 validate_password(password)
             except ValidationError as exc:
@@ -199,8 +210,9 @@ def register(request):
                 else:
                     email_taken(request)
             else:
+                set_user_session(request, document)
                 account_created(request)
-                return redirect("login")
+                return redirect("home")
 
     return render(
         request,
@@ -243,6 +255,10 @@ def login(request):
                 invalid_credentials(request)
             else:
                 set_user_session(request, user)
+                if request.POST.get("remember"):
+                    request.session.set_expiry(60 * 60 * 24 * 14)
+                else:
+                    request.session.set_expiry(0)
                 logged_in(request)
                 return redirect(next_url or "home")
 
@@ -265,21 +281,124 @@ def logout(request):
     return redirect("home")
 
 
+def _profile_display_name(user: dict) -> str:
+    first = (user.get("first_name") or "").strip()
+    last = (user.get("last_name") or "").strip()
+    full = f"{first} {last}".strip()
+    return full or (user.get("username") or "User")
+
+
+def _mask_email(email: str) -> str:
+    value = (email or "").strip()
+    if "@" not in value:
+        return value or "—"
+    local, _, domain = value.partition("@")
+    if not local:
+        return f"••••••@{domain}"
+    return f"{'•' * min(6, max(3, len(local)))}@{domain}"
+
+
+def _format_member_since(value) -> str:
+    if value is None or value == "":
+        return "—"
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return "—"
+        try:
+            value = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            return text
+    try:
+        return value.strftime("%B %Y")
+    except (AttributeError, TypeError, ValueError):
+        return "—"
+
+
+def _profile_activity_counts(db, user) -> dict:
+    user_id = user["_id"]
+    return {
+        "recipes": db.recipes.count_documents({"user_id": user_id}),
+        "meal_plans": db.meal_plans.count_documents({"user_id": user_id}),
+        "shopping_lists": db.shopping_lists.count_documents({"user_id": user_id}),
+    }
+
+
 @login_required
 def profile(request):
+    db = get_db()
     user = get_current_user(request)
+    role = user.get("role")
+    avatar = profile_avatar_state(user)
+    counts = _profile_activity_counts(db, user)
     return render(
         request,
         "users/profile.html",
         {
-            "heading": "Profile",
+            "heading": "My Profile",
             "profile_user": {
                 **user,
                 "active": user.get("active", True),
-                "role_label": role_label(user.get("role")),
+                "role": role,
+                "role_label": role_label(role),
+                "display_name": _profile_display_name(user),
+                "email_masked": _mask_email(user.get("email") or ""),
+                "avatar": avatar,
+                "member_since": _format_member_since(user.get("created_at")),
             },
+            "profile_stats": [
+                {
+                    "label": "My Recipes",
+                    "value": counts["recipes"],
+                    "icon": "fa-book-open",
+                    "url": reverse("recipe_list"),
+                },
+                {
+                    "label": "Meal Plans",
+                    "value": counts["meal_plans"],
+                    "icon": "fa-calendar-days",
+                    "url": reverse("meal_plan_list"),
+                },
+                {
+                    "label": "Shopping Lists",
+                    "value": counts["shopping_lists"],
+                    "icon": "fa-cart-shopping",
+                    "url": reverse("shopping_list_list"),
+                },
+            ],
         },
     )
+
+
+@login_required
+@require_POST
+def profile_image_update(request):
+    """Any signed-in user may upload, replace, or remove their own avatar."""
+    db = get_db()
+    ensure_indexes(db)
+    user = get_current_user(request)
+    next_image, image_errors = process_profile_image_post(
+        request.POST,
+        request.FILES,
+        current=user.get("image"),
+        target_relative_path=profile_upload_path(str(user["_id"])),
+    )
+    if image_errors:
+        for error in image_errors:
+            messages.error(request, error)
+        return redirect("profile")
+
+    db.users.update_one(
+        {"_id": user["_id"]},
+        {
+            "$set": {
+                "image": next_image or empty_image(),
+                "updated_at": utc_now(),
+            }
+        },
+    )
+    updated(request, "Profile image")
+    return redirect("profile")
 
 
 @admin_required

@@ -133,6 +133,9 @@ class Command(BaseCommand):
                 "description": item.get("description", ""),
                 "active": item.get("active", True),
             }
+            image = (item.get("image") or "").strip()
+            if image:
+                document["image"] = image
             existing = collection.find_one({"name_id": name_id})
             if existing:
                 collection.update_one({"_id": existing["_id"]}, {"$set": document})
@@ -166,6 +169,11 @@ class Command(BaseCommand):
                 "default_unit": item.get("default_unit"),
                 "active": item.get("active", True),
             }
+            if "image" in item:
+                from core.entity_images import empty_image, image_has_own, normalize_image_doc
+
+                image = normalize_image_doc(item.get("image"))
+                document["image"] = image if image_has_own(image) else empty_image()
             existing = collection.find_one({"name_id": name_id})
             if existing:
                 collection.update_one({"_id": existing["_id"]}, {"$set": document})
@@ -234,6 +242,11 @@ class Command(BaseCommand):
                 "tags": item.get("tags", []),
                 "active": item.get("active", True),
             }
+            if "image" in item:
+                from core.entity_images import empty_image, image_has_own, normalize_image_doc
+
+                image = normalize_image_doc(item.get("image"))
+                document["image"] = image if image_has_own(image) else empty_image()
             existing = collection.find_one({"name_id": name_id})
             if existing:
                 collection.update_one({"_id": existing["_id"]}, {"$set": document})
@@ -280,6 +293,11 @@ class Command(BaseCommand):
                 "created_at": self._parse_datetime(item.get("created_at")),
                 "updated_at": self._parse_datetime(item.get("updated_at")),
             }
+            if "image" in item:
+                from core.entity_images import empty_image, image_has_own, normalize_image_doc
+
+                image = normalize_image_doc(item.get("image"))
+                document["image"] = image if image_has_own(image) else empty_image()
             existing = collection.find_one({"username": username})
             if existing:
                 # Keep original created_at when updating an existing account.

@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -13,6 +13,9 @@ from core.store import ensure_indexes
 from config.mongo import get_db
 from users.decorators import login_required
 from users.session import get_current_user
+
+from favorites.store import favorite_ids
+from recipes.images import recipe_image_url, recipe_placeholder_url
 
 from .demo import SAMPLE_WEEK
 from .documents import (
@@ -51,17 +54,44 @@ def load_plans(user) -> list[dict]:
     return plans_for_user(db, user)
 
 
+STATUS_FILTERS = ("all", "active", "archived")
+
+
+def _status_filter(request) -> str:
+    value = (request.GET.get("status") or "all").strip().lower()
+    if value not in STATUS_FILTERS:
+        return "all"
+    return value
+
+
+def _plan_stats(plans: list[dict]) -> dict:
+    return {
+        "total": len(plans),
+        "active": sum(1 for plan in plans if plan.get("status") == ACTIVE),
+        "meals": sum(int(plan.get("meal_count") or 0) for plan in plans),
+    }
+
+
 @require_GET
 def meal_plan_list(request):
     """Public sample for guests. Signed-in users see only their own plans."""
     user = get_current_user(request)
     plans = load_plans(user) if user is not None else []
+    status_filter = _status_filter(request)
+    visible = plans
+    if status_filter == ACTIVE:
+        visible = [plan for plan in plans if plan.get("status") == ACTIVE]
+    elif status_filter == ARCHIVED:
+        visible = [plan for plan in plans if plan.get("status") == ARCHIVED]
     return render(
         request,
         "meal_plans/list.html",
         {
             "demo_days": SAMPLE_WEEK,
-            "plans": plans,
+            "plans": visible,
+            "plan_stats": _plan_stats(plans),
+            "status_filter": status_filter,
+            "has_any_plans": bool(plans),
             "show_login_prompt": user is None,
             "show_sample": user is None or not plans,
         },
@@ -80,6 +110,34 @@ def _parse_start_date(raw: str) -> date | None:
 
 def _default_start() -> str:
     return monday_of(date.today()).isoformat()
+
+
+WEEKDAY_LETTERS = ("M", "T", "W", "T", "F", "S", "S")
+SHORT_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _selected_week_label(monday: date) -> str:
+    end = monday + timedelta(days=6)
+    start_label = f"{SHORT_MONTHS[monday.month - 1]} {monday.day}"
+    end_label = f"{SHORT_MONTHS[end.month - 1]} {end.day}"
+    if monday.year == end.year:
+        return f"{start_label} – {end_label}, {monday.year}"
+    return f"{start_label}, {monday.year} – {end_label}, {end.year}"
+
+
+def _week_preview(start_text: str) -> dict:
+    start = _parse_start_date(start_text)
+    if start is None:
+        return {"week_range": "", "week_days": []}
+    monday = monday_of(start)
+    days = []
+    for offset, letter in enumerate(WEEKDAY_LETTERS):
+        current = monday + timedelta(days=offset)
+        days.append({"letter": letter, "day": current.day})
+    return {
+        "week_range": _selected_week_label(monday),
+        "week_days": days,
+    }
 
 
 def _apply_week(form) -> str:
@@ -160,15 +218,18 @@ def meal_plan_create(request):
         "meal_plans/form.html",
         {
             "heading": "Create Meal Plan",
+            "form_lede": "Organize your meals for the upcoming week.",
             "submit_label": "Create Meal Plan",
             "form": form,
             "errors": errors,
             "week_summary": week_summary,
+            "is_edit": False,
+            **_week_preview(form["start_date"]),
         },
     )
 
 
-def _recipe_names(db, plan) -> dict:
+def _recipe_lookup(db, plan) -> dict:
     recipe_ids = []
     for day in plan.get("days") or []:
         for meal in day.get("meals") or []:
@@ -178,20 +239,41 @@ def _recipe_names(db, plan) -> dict:
     if not recipe_ids:
         return {}
     return {
-        recipe["_id"]: recipe.get("name") or "Recipe"
-        for recipe in db.recipes.find({"_id": {"$in": recipe_ids}}, {"name": 1})
+        recipe["_id"]: {
+            "name": recipe.get("name") or "Recipe",
+            "name_id": recipe.get("name_id") or "",
+            "image_url": recipe_image_url(recipe),
+        }
+        for recipe in db.recipes.find(
+            {"_id": {"$in": recipe_ids}},
+            {"name": 1, "name_id": 1, "image": 1},
+        )
     }
 
 
 def _recipe_choices(db) -> list[dict]:
     choices = []
-    for recipe in db.recipes.find({"active": {"$ne": False}}, {"name": 1, "servings": 1}).sort("name", 1):
+    fields = {
+        "name": 1,
+        "servings": 1,
+        "image": 1,
+        "prep_time_minutes": 1,
+        "cook_time_minutes": 1,
+    }
+    for recipe in db.recipes.find({"active": {"$ne": False}}, fields).sort("name", 1):
         servings = recipe.get("servings") or 1
+        prep = recipe.get("prep_time_minutes")
+        cook = recipe.get("cook_time_minutes")
+        total = None
+        if isinstance(prep, int) or isinstance(cook, int):
+            total = (prep or 0) + (cook or 0)
         choices.append(
             {
                 "id": str(recipe["_id"]),
                 "name": recipe.get("name") or "Recipe",
                 "servings": servings,
+                "image_url": recipe_image_url(recipe),
+                "time_label": f"{total} min" if total is not None else "",
             }
         )
     return choices
@@ -230,13 +312,18 @@ def meal_plan_detail(request, plan_id):
     ensure_indexes(db)
     plan = _owned_plan(db, user, plan_id)
     presented = present_meal_plan(plan)
+    recipes = _recipe_choices(db)
+    saved_recipes = favorite_ids(db, user, "recipe")
+    for recipe in recipes:
+        recipe["is_favorite"] = recipe["id"] in saved_recipes
     return render(
         request,
         "meal_plans/detail.html",
         {
             "plan": presented,
-            "days": week_board(plan, _recipe_names(db, plan)),
-            "recipes": _recipe_choices(db),
+            "days": week_board(plan, _recipe_lookup(db, plan)),
+            "recipe_placeholder_url": recipe_placeholder_url(),
+            "recipes": recipes,
             "meal_types": [(code, MEAL_LABELS[code]) for code in MEAL_TYPES],
             "can_edit_meals": presented["status"] == ACTIVE,
         },
@@ -383,10 +470,13 @@ def meal_plan_edit(request, plan_id):
         "meal_plans/form.html",
         {
             "heading": "Edit Meal Plan",
+            "form_lede": "Update the name or the week of this plan.",
             "submit_label": "Save",
             "form": form,
             "errors": errors,
             "week_summary": week_summary,
+            "is_edit": True,
+            **_week_preview(form["start_date"]),
         },
     )
 

@@ -1,5 +1,6 @@
 from bson import ObjectId
 from bson.errors import InvalidId
+from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -7,6 +8,7 @@ from django.views.decorators.http import require_POST
 from pymongo.errors import DuplicateKeyError
 
 from config.mongo import get_db
+from favorites.store import favorite_ids, is_favorite
 from core.catalog import MEASUREMENT_TYPES, UNITS
 from core.ids import generate_name_id
 from core.notices import already_exists, created, reactivated, suspended, updated
@@ -18,7 +20,6 @@ from core.filters_ui import (
     group_options_alphabetically,
 )
 from core.pagination import (
-    DEFAULT_PER_PAGE,
     combine_mongo_clauses,
     escape_regex,
     list_url_with_page,
@@ -43,8 +44,21 @@ from users.permissions import (
 )
 from users.session import get_current_user
 
-PRODUCTS_PER_PAGE = DEFAULT_PER_PAGE
+from .images import (
+    empty_image,
+    image_form_state,
+    process_image_post,
+    product_image_url,
+    product_placeholder_url,
+    product_upload_path,
+    variant_image_url,
+    variant_upload_path,
+)
+from core.entity_images import normalize_image_doc
+
+PRODUCTS_PER_PAGE = 24
 SIDEBAR_VISIBLE = 8
+_MEASUREMENT_LABELS = dict(MEASUREMENT_TYPES)
 
 
 def _parse_aliases(raw: str) -> list[str]:
@@ -79,6 +93,7 @@ def _empty_product_form():
         "measurement_types": [],
         "allowed_units": [],
         "default_unit": "",
+        "image": empty_image(),
         "active": True,
     }
 
@@ -92,6 +107,7 @@ def _form_from_product(product):
         "measurement_types": product.get("measurement_types", []),
         "allowed_units": product.get("allowed_units", []),
         "default_unit": product.get("default_unit", ""),
+        "image": normalize_image_doc(product.get("image")),
         "active": product.get("active", True),
     }
 
@@ -105,6 +121,7 @@ def _form_from_post(post):
         "measurement_types": known_measurement_types(post.getlist("measurement_types")),
         "allowed_units": known_units(post.getlist("allowed_units")),
         "default_unit": post.get("default_unit", "").strip(),
+        "image": empty_image(),
         "active": post.get("active") == "on",
     }
 
@@ -144,7 +161,15 @@ def _validate_product_form(form, db, exclude_id=None):
     return errors, name_id, category, name_taken
 
 
-def _product_form_page(form, errors, categories, is_edit=False, heading="", submit_label="", name_id=""):
+def _product_form_page(
+    form,
+    errors,
+    categories,
+    is_edit=False,
+    heading="",
+    submit_label="",
+    name_id="",
+):
     return {
         "form": form,
         "errors": errors,
@@ -260,23 +285,25 @@ def product_list(request):
             ]
         ):
             variant_counts[row["_id"]] = row["count"]
-    items = [
-        {
-            **product,
-            "category_name": (
-                categories[product["category_id"]]["name"]
-                if product.get("category_id") in categories
-                else "—"
-            ),
-            "active": product.get("active", True),
-            "variant_count": variant_counts.get(product["_id"], 0),
-            "variant_label": (
-                f"{variant_counts.get(product['_id'], 0)} variant"
-                f"{'' if variant_counts.get(product['_id'], 0) == 1 else 's'}"
-            ),
-        }
-        for product in pagination["items"]
-    ]
+    saved_products = favorite_ids(db, get_current_user(request), "product")
+    items = []
+    for product in pagination["items"]:
+        category = categories.get(product.get("category_id"))
+        items.append(
+            {
+                **product,
+                "category_name": category["name"] if category else "—",
+                "active": product.get("active", True),
+                "variant_count": variant_counts.get(product["_id"], 0),
+                "variant_label": (
+                    f"{variant_counts.get(product['_id'], 0)} variant"
+                    f"{'' if variant_counts.get(product['_id'], 0) == 1 else 's'}"
+                ),
+                "image_url": product_image_url(product, category),
+                "id": str(product["_id"]),
+                "is_favorite": str(product["_id"]) in saved_products,
+            }
+        )
     category_labels = {item["id"]: item["name"] for item in category_options}
     unit_labels = {item["id"]: item["name"] for item in unit_options}
     category_filter_options = build_choice_options(
@@ -337,20 +364,20 @@ def product_create(request):
             already_exists(request, "product")
 
         if not errors and not name_taken and category is not None:
+            document = {
+                "name": form["name"],
+                "name_id": name_id,
+                "description": form["description"],
+                "aliases": _parse_aliases(form["aliases"]),
+                "category_id": category["_id"],
+                "measurement_types": form["measurement_types"],
+                "allowed_units": form["allowed_units"],
+                "default_unit": form["default_unit"],
+                "image": empty_image(),
+                "active": resolve_active_on_create(),
+            }
             try:
-                db.products.insert_one(
-                    {
-                        "name": form["name"],
-                        "name_id": name_id,
-                        "description": form["description"],
-                        "aliases": _parse_aliases(form["aliases"]),
-                        "category_id": category["_id"],
-                        "measurement_types": form["measurement_types"],
-                        "allowed_units": form["allowed_units"],
-                        "default_unit": form["default_unit"],
-                        "active": resolve_active_on_create(),
-                    }
-                )
+                db.products.insert_one(document)
             except DuplicateKeyError:
                 already_exists(request, "product")
             else:
@@ -396,22 +423,21 @@ def product_edit(request, name_id):
             already_exists(request, "product")
 
         if not errors and not name_taken and category is not None:
+            updates = {
+                "name": form["name"],
+                "name_id": next_name_id,
+                "description": form["description"],
+                "aliases": _parse_aliases(form["aliases"]),
+                "category_id": category["_id"],
+                "measurement_types": form["measurement_types"],
+                "allowed_units": form["allowed_units"],
+                "default_unit": form["default_unit"],
+                "active": form["active"],
+            }
             try:
                 db.products.update_one(
                     {"_id": product["_id"]},
-                    {
-                        "$set": {
-                            "name": form["name"],
-                            "name_id": next_name_id,
-                            "description": form["description"],
-                            "aliases": _parse_aliases(form["aliases"]),
-                            "category_id": category["_id"],
-                            "measurement_types": form["measurement_types"],
-                            "allowed_units": form["allowed_units"],
-                            "default_unit": form["default_unit"],
-                            "active": form["active"],
-                        }
-                    },
+                    {"$set": updates},
                 )
             except DuplicateKeyError:
                 already_exists(request, "product")
@@ -434,6 +460,62 @@ def product_edit(request, name_id):
     )
 
 
+@admin_required
+@require_POST
+def product_image_update(request, name_id):
+    """Update only the product image (upload, URL, or remove)."""
+    db = get_db()
+    ensure_indexes(db)
+    product = _get_product_or_404(db, name_id)
+    next_image, image_errors = process_image_post(
+        request.POST,
+        request.FILES,
+        current=product.get("image"),
+        target_relative_path=product_upload_path(product.get("name_id", name_id)),
+    )
+    if image_errors:
+        for error in image_errors:
+            messages.error(request, error)
+        return redirect("product_detail", name_id=product["name_id"])
+
+    db.products.update_one(
+        {"_id": product["_id"]},
+        {"$set": {"image": next_image or empty_image()}},
+    )
+    updated(request, "Product image")
+    return redirect("product_detail", name_id=product["name_id"])
+
+
+@admin_required
+@require_POST
+def product_variant_image_update(request, name_id, variant_name_id):
+    """Update only a variant image (upload, URL, or remove)."""
+    db = get_db()
+    ensure_indexes(db)
+    product = _get_product_or_404(db, name_id)
+    variant = _variant_or_404(db, product, variant_name_id)
+    next_image, image_errors = process_image_post(
+        request.POST,
+        request.FILES,
+        current=variant.get("image"),
+        target_relative_path=variant_upload_path(
+            product.get("name_id", name_id),
+            variant.get("name_id", variant_name_id),
+        ),
+    )
+    if image_errors:
+        for error in image_errors:
+            messages.error(request, error)
+        return redirect("product_detail", name_id=product["name_id"])
+
+    db.product_variants.update_one(
+        {"_id": variant["_id"]},
+        {"$set": {"image": next_image or empty_image()}},
+    )
+    updated(request, "Variant image")
+    return redirect("product_detail", name_id=product["name_id"])
+
+
 CATEGORY_MARKS = {
     "dairy": "fa-bottle-water",
     "grains_cereals": "fa-wheat-awn",
@@ -447,6 +529,11 @@ CATEGORY_MARKS = {
     "sweeteners": "fa-cube",
     "condiments_sauces": "fa-jar",
     "water_cooking_liquids": "fa-glass-water",
+    "meat": "fa-drumstick-bite",
+    "poultry": "fa-drumstick-bite",
+    "fish_seafood": "fa-fish",
+    "nuts_seeds": "fa-seedling",
+    "other": "fa-box",
 }
 
 
@@ -504,24 +591,47 @@ def _render_product_detail(
     query = {"product_id": product["_id"]}
     if not can_view_inactive_catalog(user):
         query["active"] = {"$ne": False}
-    variants = [
-        {
-            "name": item.get("name", ""),
-            "name_id": item.get("name_id", ""),
-            "description": item.get("description", ""),
-            "active": item.get("active", True),
-        }
-        for item in db.product_variants.find(query).sort("name", 1)
-    ]
+    product_fallback = product_image_url(product, category)
+    variants = []
+    for item in db.product_variants.find(query).sort("name", 1):
+        image_state = image_form_state(
+            item.get("image"),
+            fallback_url=product_fallback,
+        )
+        variants.append(
+            {
+                "name": item.get("name", ""),
+                "name_id": item.get("name_id", ""),
+                "description": item.get("description", ""),
+                "active": item.get("active", True),
+                "image_url": variant_image_url(item, product, category),
+                "has_own_image": image_state["has_own_image"],
+                "image_url_value": image_state["image_url_value"],
+                "preview_url": image_state["preview_url"],
+                "fallback_url": image_state["fallback_url"],
+            }
+        )
+    measurement_codes = product.get("measurement_types") or []
+    allowed_units = product.get("allowed_units") or []
     return render(
         request,
         "products/detail.html",
         {
             "product": {
+                "id": str(product["_id"]),
+                "is_favorite": is_favorite(db, user, "product", product["_id"]),
                 "name": product.get("name", ""),
                 "name_id": product.get("name_id", ""),
+                "description": product.get("description", ""),
                 "active": product.get("active", True),
                 "category_name": category.get("name") if category else "—",
+                "default_unit": product.get("default_unit") or "—",
+                "measurement_label": ", ".join(
+                    _MEASUREMENT_LABELS.get(code, code) for code in measurement_codes
+                )
+                or "—",
+                "allowed_units_label": ", ".join(allowed_units) or "—",
+                "image_url": product_image_url(product, category),
             },
             "mark_icon": _product_mark(category),
             "variants": variants,
@@ -529,6 +639,11 @@ def _render_product_detail(
             "add_name": add_name,
             "add_description": add_description,
             "add_errors": add_errors or [],
+            "show_add_form": bool(add_errors) or bool(add_name) or bool(add_description),
+            "image_field": image_form_state(
+                product.get("image"),
+                fallback_url=product_placeholder_url(),
+            ),
         },
     )
 
